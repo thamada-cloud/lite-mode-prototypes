@@ -287,7 +287,7 @@ const liteHTML = withCtrl => `
 const npHTML = () => playerCore().replace(/<button aria-label="Skip" data-skip([^>]*)>([\s\S]*?)<\/button>/, (m, at, ic) => `<button aria-label="Skip" data-skip${at}><span class="skipwrap">${ic}${src.live ? '' : `<sup>${skipsLeft}</sup>`}</span></button>`) + `<div class="npfoot"><span class="lyr">Lyrics</span><button class="grid" data-np-presets aria-label="Open Presets">${I.grid}</button></div>`;
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-const MIC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const MIC = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="8.7" y="1.6" width="6.6" height="13" rx="3.3" fill="currentColor" stroke="none"/><path d="M5.3 9.4v1.6a6.7 6.7 0 0 0 13.4 0V9.4"/><path d="M12 17.9v3.3M8.4 21.4h7.2"/></svg>';
 const npRowHTML = () => {
   const saved = presets.has(src.id);
   const lib = src.type === 'Playlist' ? '' : `<button class="prepill" data-library>${PLUS}Library</button>`;
