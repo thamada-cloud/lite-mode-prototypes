@@ -298,7 +298,7 @@ const npRowHTML = () => {
 };
 const npTabsHTML = () => ['Now Playing'].concat(src.live ? ['Station', 'Contests'] : src.type === 'Artist Radio' ? ['Artist'] : src.type === 'Playlist' ? ['Tracklist'] : []).map((t, i) => `<span${i ? '' : ' class="on"'}>${t}</span>`).join('');
 let skipsLeft = 6;
-const STOP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="7.25" y="7.25" width="9.5" height="9.5" rx="1.6"/></svg>';
+const STOP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6.6" y="6.6" width="10.8" height="10.8" rx="2.1"/></svg>';
 
 /* ---------- Search ---------- */
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
