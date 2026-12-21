@@ -9,8 +9,8 @@ cut = s.index('<div class="stage">')
 head_part, body_part = s[:cut], s[cut:]
 META = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="robots" content="noindex, nofollow">\n<meta name="theme-color" content="#f6f8f9">\n'
 V = {
- 'study-a': ('a', 'iHeart prototype A', 'Design A · Mini player opens Lite', 'Tap the mini player'),
- 'study-b': ('b', 'iHeart prototype B', 'Design B · Discover | Lite on Home', 'Tap Lite at the top of Home'),
+ 'study-a': ('b', 'iHeart prototype A', 'Design A · Discover | Lite on Home', 'Tap Lite at the top of Home'),
+ 'study-b': ('a', 'iHeart prototype B', 'Design B · Mini player opens Lite', 'Tap the mini player'),
 }
 for folder, (design, title, name, hint) in V.items():
     sub = lambda x: x.replace('__TITLE__', title).replace('__NAME__', name).replace('__HINT__', hint).replace('__DESIGN__', design)
@@ -23,8 +23,8 @@ BASE = 'https://thamada-cloud.github.io/lite-mode-prototypes/'
 links = [
  ('Part 1 image', 'Lite screen, no label', 'img/study/lite_screen.png'),
  ('Part 1 image', 'Lite screen and Now Playing side by side, no labels', 'img/study/lite_and_nowplaying.png'),
- ('Part 2 prototype', 'Design A, mini player opens Lite. Opens with Z100 playing. Every task runs in this one link', 'study-a/'),
- ('Part 2 prototype', 'Design B, Discover | Lite toggle on Home. Opens with Z100 playing. Every task runs in this one link', 'study-b/'),
+ ('Part 2 prototype', 'Design A, Discover | Lite toggle on Home. Opens with Z100 playing. Every task runs in this one link', 'study-a/'),
+ ('Part 2 prototype', 'Design B, mini player opens Lite. Opens with Z100 playing. Every task runs in this one link', 'study-b/'),
  ('Part 3 image', 'Design A and Design B entry points side by side', 'img/study/entry_a_vs_b.png'),
  ('Part 3 image', 'Discover | Lite toggle close up', 'img/study/lite_toggle_closeup.png'),
 ]

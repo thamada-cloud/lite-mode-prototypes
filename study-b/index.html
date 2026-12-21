@@ -406,7 +406,7 @@ img { display: block; max-width: 100%; }
 </head>
 <body>
 <div class="stage">
-  <div class="label"><b>Design B · Discover | Lite on Home</b><span>Tap Lite at the top of Home</span></div>
+  <div class="label"><b>Design B · Mini player opens Lite</b><span>Tap the mini player</span></div>
   <div class="device" id="device" data-view="discover" data-section="home">
     <div class="top">
       <div class="status">
@@ -452,7 +452,7 @@ img { display: block; max-width: 100%; }
     <!-- Design A: Lite opens over everything from the mini player -->
     <div class="overlay" id="liteSheet" aria-hidden="true">
       <div class="status"><span>9:41</span><span></span></div>
-      <div class="ohead"><button data-close aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="t"></span><button aria-label="More"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+      <div class="ohead"><button data-close aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="t"></span></div>
       <div class="obody" id="liteSheetBody"></div>
     </div>
 
@@ -471,7 +471,7 @@ img { display: block; max-width: 100%; }
 </div>
 
 <script>
-const DESIGN = "b"; // a = mini player opens Lite, b = Discover | Lite on Home
+const DESIGN = "a"; // a = mini player opens Lite, b = Discover | Lite on Home
 const I = {
   bell: '<svg width="27" height="26" viewBox="0 0 27 26"><path d="M18 12.75C18 9.68 16.36 7.11 13.5 6.43V5.75C13.5 4.92 12.83 4.25 12 4.25C11.17 4.25 10.5 4.92 10.5 5.75V6.43C7.63 7.11 6 9.67 6 12.75L6 17.75L4 19.75L4 20.75L20 20.75V19.75L18 17.75L18 12.75ZM12 23.75C12.14 23.75 12.27 23.74 12.4 23.71C13.05 23.57 13.58 23.13 13.84 22.53C13.94 22.29 13.99 22.03 13.99 21.75L9.99 21.75C10 22.85 10.89 23.75 12 23.75Z" fill="currentColor"/><circle cx="20" cy="7" r="6.5" fill="#C6002B" style="stroke: var(--page)"/><path d="M19.7148 10V4.7749H19.6401L18.0625 5.89111V4.82324L19.7192 3.65869L20.8486 3.65869V10H19.7148Z" fill="#fff"/></svg>',
   settings: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M19.64 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.17-1.65c.2-.15.25-.42.12-.64l-2.06-3.46c-.12-.22-.4-.3-.63-.22l-2.56 1c-.53-.4-1.11-.73-1.74-.98l-.39-2.65A.5.5 0 0 0 14.06 2H9.95a.5.5 0 0 0-.5.42l-.4 2.65c-.62.25-1.2.59-1.73.98l-2.56-1a.5.5 0 0 0-.63.22L2.07 8.73c-.13.22-.07.49.12.64l2.17 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.17 1.65c-.2.15-.25.42-.12.64l2.06 3.46c.12.22.4.3.63.22l2.56-1c.53.4 1.11.73 1.74.98l.39 2.65c.03.24.25.42.5.42h4.11c.26 0 .47-.18.5-.42l.4-2.65c.62-.25 1.2-.59 1.73-.98l2.56 1c.24.09.5 0 .63-.22l2.06-3.46c.13-.22.07-.49-.12-.64l-2.17-1.65ZM12 15.5c-1.98 0-3.6-1.57-3.6-3.5s1.62-3.5 3.6-3.5 3.6 1.57 3.6 3.5-1.62 3.5-3.6 3.5Z" fill="currentColor"/></svg>',
