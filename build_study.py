@@ -21,8 +21,9 @@ print('built study-a, study-b')
 # One page listing every study link, for whoever sets up the UserTesting study
 BASE = 'https://thamada-cloud.github.io/lite-mode-prototypes/'
 links = [
- ('Part 1 image', 'Lite screen, no label', 'img/study/lite_screen.png'),
- ('Part 1 image', 'Lite screen and Now Playing side by side, no labels', 'img/study/lite_and_nowplaying.png'),
+ ('Part 1 image', 'Lite screen, iOS, Lite text removed', 'img/study/lite_screen.png'),
+ ('Part 1 image', 'Now Playing screen, iOS', 'img/study/nowplaying_screen.png'),
+ ('Part 1 image', 'Lite screen and Now Playing side by side, iOS, Lite text removed', 'img/study/lite_and_nowplaying.png'),
  ('Part 2 prototype', 'Design A, mini player opens Lite. Opens with Z100 playing. Every task runs in this one link', 'study-a/'),
  ('Part 2 prototype', 'Design B, Discover | Lite toggle on Home. Opens with Z100 playing. Every task runs in this one link', 'study-b/'),
  ('Part 3 image', 'Design A and Design B entry points side by side', 'img/study/entry_a_vs_b.png'),
