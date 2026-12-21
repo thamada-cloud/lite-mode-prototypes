@@ -5,9 +5,11 @@ t = open('src/template.html').read()
 css = t[t.index('<style>') + 7:t.index('</style>')]
 js = t[t.index('const I = {'):t.index('/* Entry name and icon')]
 s = open('src/study.html').read().replace('/*__BASE_CSS__*/', css).replace('//__BASE_JS__', js)
+# Study images are light only, so the prototypes stay light whatever the phone's theme
+s = s.replace('@media (prefers-color-scheme: dark)', '@media not all').replace("matchMedia('(prefers-color-scheme: dark)')", "matchMedia('not all')")
 cut = s.index('<div class="stage">')
 head_part, body_part = s[:cut], s[cut:]
-META = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="robots" content="noindex, nofollow">\n<meta name="theme-color" content="#f6f8f9">\n'
+META = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="robots" content="noindex, nofollow">\n<meta name="theme-color" content="#f6f8f9">\n<meta name="color-scheme" content="light">\n'
 V = {
  'study-a': ('a', 'iHeart prototype A', 'Design A · Mini player opens Lite', 'Tap the mini player'),
  'study-b': ('b', 'iHeart prototype B', 'Design B · Discover | Lite on Home', 'Tap Lite at the top of Home'),
