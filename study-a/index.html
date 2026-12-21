@@ -346,7 +346,7 @@ img { display: block; max-width: 100%; }
 #liteSheet .sheet { padding-top: 4px; }
 /* Now Playing (Design B), matched to iHeartRadio 10.68.0 on Android, Dec 7 2026 */
 :root { --np-head-a: #eeefef; --np-head-b: #fbfbfb; --np-line: #e3e5e7; --np-sub: #5f6368; }
-@media (prefers-color-scheme: dark) { :root { --np-head-a: #000000; --np-head-b: #1b1c1f; --np-line: #3f4447; --np-sub: #a9aeb1; } }
+@media (prefers-color-scheme: dark) { :root { --np-head-a: #3e4145; --np-head-b: #28292e; --np-line: #101010; --np-sub: #ffffff; } }
 #nowPlaying { bottom: 77px; background: var(--page); box-shadow: none; }
 #nowPlaying .nphead { flex: none; background: linear-gradient(var(--np-head-a), var(--np-head-b)); box-shadow: 0 1px 0 var(--np-line), 0 2px 4px rgba(0,0,0,.04); }
 .npbar { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 2px 0 2px; }
@@ -362,7 +362,7 @@ img { display: block; max-width: 100%; }
 .pills { display: flex; align-items: center; gap: 8px; }
 .nprow .pp, .nprow .mic { padding: 0; border: 0; flex: none; }
 .nprow .pills + .pills { gap: 12px; }
-.nprow .mic { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.nprow .mic { width: 44px; height: 44px; border-radius: 50%; background: #c6002b; color: #fff; display: grid; place-items: center; }
 .nprow .pp { width: 44px; height: 44px; border-radius: 50%; background: var(--fab-bg); color: var(--fab-fg); display: grid; place-items: center; position: relative; }
 .nprow .pp svg { width: 30px; height: 30px; }
 .ctrls .big svg { width: 38px; height: 38px; }
@@ -761,7 +761,7 @@ setInterval(() => { if (playing) { pos = pos >= dur ? 0 : pos + 1; if (pos === 0
 /* Screenshot modes used to make the study images */
 if (SHOT) {
   document.body.classList.add('shot', 'shot-' + SHOT);
-  if (SHOT === 'home') { playing = false; renderPP(); }
+  /* home shot keeps the station streaming, like the other study images */
   if (SHOT === 'lite') { /* today's Lite: header switch on, no "Lite" text */
     if (DESIGN === 'b') go('lite'); else { device.dataset.view = 'lite'; }
     document.querySelector('#homeNav [data-icon="bell"]').insertAdjacentHTML('beforebegin', '<span class="todayswitch" aria-hidden="true"></span>');
