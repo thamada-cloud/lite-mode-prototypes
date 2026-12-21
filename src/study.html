@@ -12,23 +12,39 @@
 .device:not([data-view="lite"]) .mini, .device[data-section="search"] .mini { display: flex; }
 .mini .txt b.dim { font-weight: 400; color: var(--ink-2); }
 
-/* Search */
-.stitle { height: 44px; display: flex; align-items: center; padding: 0 16px; font-size: 24px; font-weight: 700; }
-.sbox { margin: 8px 16px 12px; height: 40px; border-radius: 10px; background: var(--track); display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--ink-2); }
-.sbox input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
-.sbox .clear { width: 22px; height: 22px; border-radius: 50%; background: var(--edge); color: #fff; display: grid; place-items: center; font-size: 14px; line-height: 1; }
-.sresults { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 24px; scrollbar-width: none; }
+/* Search, matched to the iOS app (11.0.0) */
+#searchNav { height: 52px; padding: 4px 14px 0 16px; }
+.stt { font-size: 24px; font-weight: 600; letter-spacing: -.2px; color: var(--ink); }
+.device.sfocus #searchNav { display: none !important; }
+.srow { display: flex; align-items: center; gap: 4px; margin: 10px 14px 16px; }
+.sbox { flex: 1; min-width: 0; height: 44px; border-radius: 6px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); border: 1px solid transparent; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 12px; color: var(--ink); }
+.device.sfocus .sbox { border-color: #0055b7; box-shadow: none; }
+.sbox [data-icon="search"] svg { width: 18px; height: 18px; }
+.sbox input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: var(--ink); caret-color: #0055b7; }
+.sbox input::placeholder { color: #3f4447; opacity: 1; }
+.sbox .clear { color: var(--ink); display: grid; place-items: center; }
+.scancel { font-size: 15px; font-weight: 500; color: var(--ink); padding: 0 6px 0 16px; height: 44px; }
+.stabs { overflow-x: auto; scrollbar-width: none; flex: none; padding: 0 2px; margin-bottom: 6px; }
+.stabs::-webkit-scrollbar { display: none; }
+.stabs button { flex: none; white-space: nowrap; }
+.sresults { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 24px; scrollbar-width: none; }
 .sresults::-webkit-scrollbar { display: none; }
-.sresults h4 { margin: 16px 0 8px; font-size: 18px; font-weight: 600; color: var(--section-title); }
-.res { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 0; text-align: left; }
-.res img { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; background: var(--sheet); box-shadow: var(--shadow); flex: none; }
+.sresults .sth { margin: 6px 0 14px; font-size: 20px; }
+.gtiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; margin-bottom: 18px; }
+.gtile img { display: block; width: 100%; aspect-ratio: 378 / 214; border-radius: 6px; }
+.slabel { font-size: 13.5px; font-weight: 600; color: var(--ink); margin: 18px 2px 8px; }
+.recent { width: 100%; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 4px; color: var(--ink); text-align: left; font-size: 14px; }
+.recent span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sclear { display: block; margin: 14px auto 0; height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--ink); font-size: 16.5px; font-weight: 500; color: var(--ink); }
+.res { width: 100%; display: flex; align-items: center; gap: 0; padding: 6px 0; text-align: left; color: var(--ink); }
+.res .go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; color: inherit; }
+.res img { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; background: var(--sheet); flex: none; }
 .res img.round { border-radius: 50%; }
-.res div { flex: 1; min-width: 0; }
-.res b { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.res span { display: block; font-size: 13px; color: var(--desc); margin-top: 2px; }
-.res .playing { color: var(--accent); font-size: 12px; font-weight: 600; }
-.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.cats button { height: 64px; border-radius: 8px; color: #fff; font-weight: 700; font-size: 15px; text-align: left; padding: 10px 12px; display: flex; align-items: flex-end; }
+.res .go > span { flex: 1; min-width: 0; }
+.res b { display: block; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res small { display: block; font-size: 12.5px; color: #3f4447; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res .more { flex: none; width: 40px; height: 44px; display: grid; place-items: center; color: var(--ink); }
+.res.tophit img { width: 64px; height: 64px; }
 .empty { color: var(--ink-2); font-size: 15px; padding: 24px 0; text-align: center; }
 
 /* Full screen players: Lite sheet (Design A) and Now Playing (Design B) */
@@ -181,7 +197,7 @@
         <span class="iconbtn" data-icon="bell" aria-label="Notifications"></span>
         <span class="iconbtn" data-icon="settings" aria-label="Settings"></span>
       </div>
-      <div class="stitle" id="searchNav" hidden>Search</div>
+      <div class="nav stitle" id="searchNav" hidden><span class="stt">Search</span><span class="spacer"></span><span class="iconbtn" data-icon="bell" aria-label="Notifications"></span><span class="iconbtn" data-icon="settings" aria-label="Settings"></span></div>
     </div>
 
     <div class="views" id="homeViews">
@@ -189,7 +205,8 @@
       <div class="view" id="v-lite" hidden><div id="liteCol"></div></div>
     </div>
     <div class="views" id="searchView" hidden style="display:flex;flex-direction:column">
-      <label class="sbox"><span data-icon="search"></span><input id="q" type="text" placeholder="Stations, artists, podcasts, playlists" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="clear" id="qClear" aria-label="Clear" hidden>&times;</button></label>
+      <div class="srow"><label class="sbox"><span data-icon="search"></span><input id="q" type="text" placeholder="What do you want to listen to?" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="clear" id="qClear" aria-label="Clear text" hidden><svg width="17" height="17" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m8.5 8.5 7 7m0-7-7 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></button></label><button class="scancel" id="qCancel" hidden>Cancel</button></div>
+      <div class="tabs stabs" id="sTabs" role="tablist" hidden></div>
       <div class="sresults" id="results"></div>
     </div>
 
@@ -399,25 +416,57 @@ let skipsLeft = 6;
 const THUMB_ON = { up: '<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor"><path d="m16.33 9.9 1.08-5.21c.11-.57-.06-1.15-.47-1.56a1.7 1.7 0 0 0-2.4.01L8.25 9.44c-.42.42-.66 1-.66 1.6v11.37c0 1.25 1.02 2.27 2.28 2.27h10.22c.91 0 1.73-.55 2.08-1.38l3.71-8.65c.97-2.26-.68-4.76-3.13-4.76h-6.42Z"/><path d="M3.41 24.69c1.26 0 2.28-1.02 2.28-2.28v-9.1a2.28 2.28 0 0 0-4.55 0v9.1c0 1.26 1.02 2.28 2.27 2.28Z"/></svg>', down: '<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor"><path d="m10.97 17.43-1.08 5.21c-.11.57.06 1.15.47 1.56.67.66 1.74.66 2.4-.01l6.29-6.3c.42-.42.66-1 .66-1.6V4.91c0-1.25-1.02-2.27-2.27-2.27H7.21c-.91 0-1.73.55-2.08 1.38L1.42 12.67c-.97 2.26.68 4.76 3.13 4.76h6.42Z"/><path d="M23.89 2.64c-1.26 0-2.28 1.02-2.28 2.27v9.1a2.28 2.28 0 0 0 4.55 0v-9.1c0-1.25-1.02-2.27-2.27-2.27Z"/></svg>' };
 const STOP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6.6" y="6.6" width="10.8" height="10.8" rx="2.1"/></svg>';
 
-/* ---------- Search ---------- */
+/* ---------- Search, matched to the iOS app (11.0.0) ---------- */
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const TILES = [['top100', 'Top 100 Overall'], ['truecrime', 'Top 100 True Crime']];
+const GENRES = [['christmas', 'Christmas'], ['hits', 'Hits'], ['country', 'Country'], ['decades', 'Decades'], ['oldies', 'Oldies and Classic Hits'], ['mix', 'Mix and Variety'], ['hiphop', 'Hip Hop'], ['rnb', 'R&B and Gospel'], ['classicrock', 'Classic Rock'], ['rock', 'Rock and Alternative'], ['sports', 'Sports'], ['news', 'News and Talk'], ['commercialfree', 'Commercial Free'], ['dance', 'Dance and Electronic'], ['latin', 'Latin'], ['christian', 'Christian'], ['kids', 'Kids and Family'], ['classical', 'Classical'], ['jazz', 'Jazz and Blues'], ['public', 'Public and College Radio']];
+const STABS = ['All', 'Live Stations', 'Artists', 'Podcasts', 'Episodes', 'Songs', 'Albums', 'Playlists'];
+const DOTS = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg>';
+const HIST = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 13.5A8 8 0 1 0 6 6.6"/><path d="M2.6 9.6 4.3 13.6 8.1 11.6"/><path d="M12 7.5V12l3 2"/></svg>';
+let sFocus = false, sTab = 0, recents = [];
+const tileBtn = ([f, label]) => `<button class="gtile" data-mic aria-label="${label}"><img src="img/search/${f}.jpg" alt=""></button>`;
+const typeLabel = c => c.type === 'Artist Radio' ? 'Artist' : c.type;
+const dispName = c => c.type === 'Artist Radio' ? c.name.replace(/ Radio$/, '') : c.name;
+const songArtist = i => C.find(c => c.type === 'Artist Radio' && c.first === i);
 function renderSearch() {
-  const q = document.getElementById('q').value;
+  const qi = document.getElementById('q'), q = qi.value;
   document.getElementById('qClear').hidden = !q;
-  const box = document.getElementById('results');
+  device.classList.toggle('sfocus', sFocus);
+  document.getElementById('qCancel').hidden = !sFocus;
+  const box = document.getElementById('results'), tabsEl = document.getElementById('sTabs');
+  tabsEl.hidden = !q.trim();
   if (!q.trim()) {
-    const cols = ['#c6002b', '#3f4447', '#0054b7', '#6b3fa0', '#0a7f62', '#b45309'];
-    box.innerHTML = `<h4>Browse</h4><div class="cats">${['Live Radio', 'Podcasts', 'Artist Radio', 'Playlists', 'Pop', 'Hip Hop and R&B'].map((t, i) => `<button style="background:${cols[i]}">${t}</button>`).join('')}</div>`;
+    box.innerHTML = sFocus
+      ? (recents.length ? `<div class="slabel">Recent Searches</div>${recents.map(id => { const c = byId(id); return `<button class="recent" data-recent="${id}">${HIST}<span>${dispName(c)}</span>${CHEV.replace(/16/g, '22')}</button>`; }).join('')}<button class="sclear" id="sClear">Clear Recent Searches</button>` : '')
+      : `<h3 class="sth">Most Popular Podcasts</h3><div class="gtiles">${TILES.map(tileBtn).join('')}</div><h3 class="sth">Browse All</h3><div class="gtiles">${GENRES.map(tileBtn).join('')}</div>`;
     return;
   }
+  tabsEl.innerHTML = STABS.map((t, i) => `<button role="tab" data-stab="${i}" aria-selected="${i === sTab}">${t}</button>`).join('');
   const n = norm(q);
-  const hits = C.filter(c => norm(c.name).includes(n) || norm(c.sub).includes(n) || n.length > 2 && norm(c.name.replace(/ radio$/i, '')).startsWith(n.slice(0, 4)));
-  if (!hits.length) { box.innerHTML = `<p class="empty">No results for "${q.replace(/</g, '&lt;')}"</p>`; return; }
-  const groups = ['Live Station', 'Artist Radio', 'Podcast', 'Playlist'];
-  const heads = { 'Live Station': 'Live Stations', 'Artist Radio': 'Artists', 'Podcast': 'Podcasts', 'Playlist': 'Playlists' };
-  box.innerHTML = `<h4>Top Result</h4>${resRow(hits[0])}` + groups.map(g => { const r = hits.slice(1).filter(c => c.type === g); return r.length ? `<h4>${heads[g]}</h4>${r.map(resRow).join('')}` : ''; }).join('');
+  const match = c => norm(c.name).includes(n);
+  const order = ['Artist Radio', 'Live Station', 'Playlist', 'Podcast'];
+  const hits = C.filter(match).sort((a, b) => (norm(dispName(a)).startsWith(n) ? 0 : 1) - (norm(dispName(b)).startsWith(n) ? 0 : 1) || order.indexOf(a.type) - order.indexOf(b.type));
+  const songs = SONGS.map((s, i) => ({ s, i })).filter(({ s }) => norm(s[0]).includes(n) || norm(s[1]).includes(n));
+  const eps = C.filter(c => c.ep && norm(c.ep).includes(n));
+  const songRow = ({ s, i }) => { const a = songArtist(i); return `<div class="res"><button class="go" data-play="${a.id}"><img src="${s[2]}" alt=""><span><b>${s[0]}</b><small>Song by ${s[1]}</small></span></button><button class="more" data-mic aria-label="${s[0]} More options">${DOTS}</button></div>`; };
+  const epRow = c => `<div class="res"><button class="go" data-play="${c.id}"><img src="${c.art}" alt=""><span><b>${c.ep}</b><small>Episode</small></span></button></div>`;
+  const row = c => `<div class="res"><button class="go" data-play="${c.id}"><img class="${c.round ? 'round' : ''}" src="${c.art}" alt=""><span><b>${dispName(c)}</b><small>${typeLabel(c)}</small></span></button>${c.type === 'Playlist' ? `<button class="more" data-mic aria-label="${c.name} More options">${DOTS}</button>` : ''}</div>`;
+  let html = '';
+  if (sTab === 0) {
+    const top = hits[0];
+    const rest = top ? hits.slice(1) : hits;
+    const byType = t => rest.filter(c => c.type === t).map(row).join('');
+    const all = songs.map(songRow).join('') + byType('Playlist') + byType('Live Station') + eps.map(epRow).join('') + byType('Podcast') + byType('Artist Radio');
+    if (top) html += `<div class="slabel">Top Search Result</div><div class="res tophit"><button class="go" data-play="${top.id}"><img class="${top.round ? 'round' : ''}" src="${top.art}" alt=""><span><b>${dispName(top)}</b><small>${typeLabel(top)}</small></span></button></div>`;
+    if (all) html += `<div class="slabel">All Search Results</div>${all}`;
+    if (!top && !songs.length) html = '';
+  } else {
+    const t = STABS[sTab];
+    html = t === 'Songs' ? songs.map(songRow).join('') : t === 'Episodes' ? eps.map(epRow).join('') : t === 'Albums' ? '' : hits.filter(c => c.type === { 'Live Stations': 'Live Station', Artists: 'Artist Radio', Podcasts: 'Podcast', Playlists: 'Playlist' }[t]).map(row).join('');
+    if (html) html = `<div style="height:8px"></div>` + html;
+  }
+  box.innerHTML = html || `<p class="empty">No results for "${q.replace(/</g, '&lt;')}"</p>`;
 }
-const resRow = c => `<button class="res" data-play="${c.id}"><img class="${c.round ? 'round' : ''}" src="${c.art}" alt=""><div><b>${c.name}</b><span>${c.id === src.id ? '<span class="playing">Now playing</span>' : c.type === 'Live Station' ? 'Live Station · ' + c.sub : c.sub}</span></div></button>`;
 
 /* ---------- Rendering shared player bits ---------- */
 const device = document.getElementById('device');
@@ -512,7 +561,15 @@ document.addEventListener('click', e => {
   const p = t.closest('[data-play]'); if (p) { play(p.dataset.play); return; }
 });
 const qi = document.getElementById('q');
-qi.addEventListener('input', renderSearch);
+qi.addEventListener('input', () => { sTab = 0; renderSearch(); });
+qi.addEventListener('focus', () => { if (!sFocus) { sFocus = true; renderSearch(); } });
+document.getElementById('qCancel').addEventListener('click', () => { qi.value = ''; sFocus = false; sTab = 0; qi.blur(); renderSearch(); });
+document.getElementById('results').addEventListener('click', e => {
+  const go = e.target.closest('[data-play]'); if (go) { const id = go.dataset.play; recents = [id].concat(recents.filter(r => r !== id)).slice(0, 5); }
+  const r = e.target.closest('[data-recent]'); if (r) { play(r.dataset.recent); return; }
+  if (e.target.closest('#sClear')) { recents = []; renderSearch(); }
+}, true);
+document.getElementById('sTabs').addEventListener('click', e => { const b = e.target.closest('[data-stab]'); if (b) { sTab = +b.dataset.stab; renderSearch(); } });
 qi.addEventListener('keydown', e => { if (e.key === 'Enter') qi.blur(); });
 document.getElementById('qClear').addEventListener('click', e => { e.preventDefault(); qi.value = ''; renderSearch(); qi.focus(); });
 
