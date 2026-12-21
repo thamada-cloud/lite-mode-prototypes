@@ -353,7 +353,7 @@ img { display: block; max-width: 100%; }
 .npbar button { width: 34px; height: 40px; display: grid; place-items: center; color: var(--ink); flex: none; }
 .npbar img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex: none; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
 .npbar .t { flex: 1; min-width: 0; line-height: 1.2; }
-.npbar .t b { display: block; font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.npbar .t b { display: block; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .npbar .t span { display: block; font-size: 13.5px; color: var(--np-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nprow { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px 10px; }
 .prepill { height: 34px; padding: 0 14px 0 12px; border: 1.5px solid var(--ink); border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--ink); }
@@ -381,12 +381,23 @@ img { display: block; max-width: 100%; }
 .skipwrap sup { position: absolute; right: -4px; top: -4px; font-size: 11px; color: var(--ink-2); }
 .npfoot { position: relative; display: flex; justify-content: center; align-items: center; margin-top: 8px; height: 36px; }
 .npfoot .lyr { height: 30px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--ink); color: var(--ink); display: inline-flex; align-items: center; font-size: 15px; font-weight: 500; }
-.npfoot .grid { position: absolute; right: -4px; width: 34px; height: 34px; border-radius: 50%; background: var(--sheet); display: grid; place-items: center; color: var(--ink); }
-.npfoot .grid svg { width: 28px; height: 28px; }
+.npfoot .grid { position: absolute; right: -4px; width: 42px; height: 42px; border-radius: 50%; background: var(--sheet); display: grid; place-items: center; color: var(--ink); }
+.npfoot .grid svg { width: 30px; height: 30px; }
+.npfoot .air { position: absolute; left: -2px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink); }
+.npfoot .grid { box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 .ctrls button:disabled { opacity: .3; cursor: default; }
 
 /* Toast */
-.toast { position: absolute; left: 14px; right: 14px; bottom: 92px; transform: translateY(12px); opacity: 0; z-index: 30; background: #fff; color: #27292d; font-size: 15px; font-weight: 400; text-align: center; padding: 10px 16px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.14); white-space: nowrap; transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast { position: absolute; left: 16px; right: 16px; bottom: 92px; min-height: 40px; display: flex; align-items: center; justify-content: center; transform: translateY(12px); opacity: 0; z-index: 30; background: #fff; color: #27292d; font-size: 15px; font-weight: 400; text-align: center; padding: 10px 16px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.14); white-space: nowrap; transition: opacity .2s, transform .2s; pointer-events: none; }
+.dlg { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,.2); display: grid; place-items: center; visibility: hidden; opacity: 0; transition: opacity .2s; }
+.dlg.open { visibility: visible; opacity: 1; }
+.dlgbox { width: 270px; border-radius: 14px; background: rgba(242,242,242,.96); text-align: center; overflow: hidden; color: #000; }
+.dlgbox b { display: block; font-size: 17px; font-weight: 600; padding: 19px 16px 2px; }
+.dlgbox p { margin: 0; font-size: 13px; line-height: 1.3; padding: 0 16px 19px; }
+.dlgbtns { display: grid; grid-template-columns: 1fr 1fr; border-top: .5px solid rgba(60,60,67,.29); }
+.dlgbtns button { height: 44px; font-size: 17px; color: #007aff; }
+.dlgbtns .rm { color: #ff3b30; border-left: .5px solid rgba(60,60,67,.29); }
+.npfoot .grid.dot::after { content: ""; position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: #c6002b; }
 .plsheet { position: absolute; inset: 0; z-index: 20; visibility: hidden; }
 .plsheet.open { visibility: visible; }
 .plscrim { position: absolute; inset: 0; background: rgba(0,0,0,.2); opacity: 0; transition: opacity .25s; }
@@ -483,7 +494,7 @@ img { display: block; max-width: 100%; }
     <div class="overlay" id="nowPlaying" aria-hidden="true">
       <div class="nphead">
         <div class="status"><span>9:41</span><span></span></div>
-        <div class="npbar"><button data-close aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><img id="npHeadArt" alt=""><span class="t"><b id="npStation"></b><span id="npSub"></span></span><button aria-label="Share"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2"/></svg></button><button aria-label="More options"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+        <div class="npbar"><button data-close aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><img id="npHeadArt" alt=""><span class="t"><b id="npStation"></b><span id="npSub"></span></span><button aria-label="Share" data-mic><svg width="24" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2.5M7.5 6.5 12 2l4.5 4.5"/><path d="M8.5 10H6.5a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 6.5 24h11a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 17.5 10h-2"/></svg></button><button aria-label="More options" data-mic><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="4.5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19.5" cy="12" r="2.1"/></svg></button></div>
         <div class="nprow" id="npRow"></div>
       </div>
       <div class="obody"><div class="nptabs" id="npTabs"></div><div class="np" id="npBody"></div></div>
@@ -498,6 +509,7 @@ img { display: block; max-width: 100%; }
         <button class="plrow" data-pladd><span class="pltile"><svg class="plheart" viewBox="17 10 26 23" fill="#8e9195"><path d="M40.86 18.74c0 2.12-1.15 4.21-3.41 6.22a.53.53 0 0 1-.7-.79c2.03-1.8 3.06-3.62 3.06-5.43v-.03c0-1.47-.92-3.2-2.1-3.93a.53.53 0 0 1 .56-.89c1.48.93 2.59 3 2.59 4.82v.03Zm-6.82 4.43a.53.53 0 0 1-.51-.92c1.22-.68 2.03-2 2.04-3.29a2.86 2.86 0 0 0-1.71-2.82.53.53 0 0 1 .49-.93 3.9 3.9 0 0 1 2.27 3.74v.02c0 1.65-1.04 3.34-2.58 4.2Zm-4.22-1.54a2.28 2.28 0 1 1 0-4.56 2.28 2.28 0 0 1 0 4.56Zm-3.51 1.34a.53.53 0 0 1-.72.2c-1.53-.86-2.57-2.55-2.58-4.2v-.02a3.9 3.9 0 0 1 2.27-3.74.53.53 0 0 1 .49.93 2.86 2.86 0 0 0-1.71 2.82c0 1.29.82 2.61 2.04 3.29.25.14.34.46.21.72Zm-3.38 1.95a.53.53 0 0 1-.74.04c-2.27-2-3.42-4.1-3.42-6.22v-.03c0-1.82 1.12-3.89 2.6-4.82a.53.53 0 0 1 .56.89c-1.18.74-2.1 2.46-2.1 3.93v.03c0 1.81 1.03 3.63 3.06 5.43.22.2.24.53.04.75Zm13.23-13.41c-2.63 0-4.98 1.39-6.34 3.42-1.36-2.03-3.71-3.42-6.34-3.42a7.6 7.6 0 0 0-7.59 7.57c0 2.66 1.68 4.57 3.44 6.34l6.88 6.49c.36.34.95.09.95-.41v-5.06a2.65 2.65 0 0 1 5.31 0v5.06c0 .5.59.75.95.41l6.88-6.49c1.76-1.77 3.45-3.68 3.45-6.34a7.6 7.6 0 0 0-7.59-7.57Z"/></svg></span><span class="plt"><b>My Playlist</b><small id="plCount">0 songs</small></span></button>
       </div>
     </div>
+    <div class="dlg" id="dlg" aria-hidden="true"><div class="dlgbox" role="alertdialog" aria-labelledby="dlgT"><b id="dlgT">Remove from presets?</b><p id="dlgMsg"></p><div class="dlgbtns"><button data-dlgcancel>Cancel</button><button data-dlgremove class="rm">Remove</button></div></div></div>
     <div class="toast" id="toast"></div>
   </div>
 </div>
@@ -664,15 +676,15 @@ const liteHTML = withCtrl => `
   <div class="row" data-tiles style="margin:8px 0 24px;padding:4px 16px 8px">${tiles(liteTab)}</div>`;
 
 /* ---------- Now Playing (Design B, today's full player) ---------- */
-const npHTML = () => playerCore().replace(/<button aria-label="Skip" data-skip([^>]*)>([\s\S]*?)<\/button>/, (m, at, ic) => `<button aria-label="Skip" data-skip${at}><span class="skipwrap">${ic}${src.live ? '' : `<sup>${skipsLeft}</sup>`}</span></button>`) + `<div class="npfoot"><span class="lyr">Lyrics</span><button class="grid" data-np-presets aria-label="Open Presets">${I.grid}</button></div>`;
+const npHTML = () => playerCore().replace(/<button aria-label="Skip" data-skip([^>]*)>([\s\S]*?)<\/button>/, (m, at, ic) => `<button aria-label="Skip" data-skip${at}><span class="skipwrap">${ic}${src.live ? '' : `<sup>${skipsLeft}</sup>`}</span></button>`) + `<div class="npfoot"><button class="air" data-mic aria-label="Connect to a device"><svg width="34" height="34" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8.6 21.4a9.5 9.5 0 1 1 12.8 0"/><path d="M11.3 18.4a5.6 5.6 0 1 1 7.4 0"/><path d="M15 17.2 9.4 25h11.2L15 17.2Z" fill="currentColor" stroke="none"/></svg></button><button class="lyr" data-mic>Lyrics</button><button class="grid${presetDot ? ' dot' : ''}" data-np-presets aria-label="Open Presets">${I.grid}</button></div>`;
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const MIC = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="8.7" y="1.6" width="6.6" height="13" rx="3.3" fill="currentColor" stroke="none"/><path d="M5.3 9.4v1.6a6.7 6.7 0 0 0 13.4 0V9.4"/><path d="M12 17.9v3.3M8.4 21.4h7.2"/></svg>';
 const npRowHTML = () => {
   const saved = presets.has(src.id);
-  const lib = src.type === 'Playlist' ? '' : `<button class="prepill" data-library>${PLUS}Library</button>`;
+  const inLib = library.has(src.id); const lib = src.type === 'Playlist' ? '' : `<button class="prepill${inLib ? ' on' : ''}" data-library>${inLib ? CHECK : PLUS}Library</button>`;
   const pre = `<button class="prepill${saved ? ' on' : ''}" data-preset>${saved ? CHECK : PLUS}Preset</button>`;
-  const mic = src.live ? `<button class="mic" data-library aria-label="Send message to ${src.name}">${MIC}</button>` : '';
+  const mic = src.live ? `<button class="mic" data-mic aria-label="Send message to ${src.name}">${MIC}</button>` : '';
   return `<span class="pills">${lib}${pre}</span><span class="pills">${mic}<button class="pp" data-pp aria-label="Pause"></button></span>`;
 };
 const npTabsHTML = () => ['Now Playing'].concat(src.live ? ['Station', 'Contests'] : src.type === 'Artist Radio' ? ['Artist'] : src.type === 'Playlist' ? ['Tracklist'] : []).map((t, i) => `<span${i ? '' : ' class="on"'}>${t}</span>`).join('');
@@ -729,7 +741,11 @@ function renderPos() {
 let toastT;
 const plSheet = document.getElementById('plSheet'); let plSongs = 0;
 function plClose() { plSheet.classList.remove('open'); plSheet.setAttribute('aria-hidden', 'true'); }
-function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1500); }
+const library = new Set(); let presetDot = false;
+const dlg = document.getElementById('dlg');
+function dlgOpen(name) { document.getElementById('dlgMsg').textContent = 'This will remove ' + name + ' from your presets'; dlg.classList.add('open'); dlg.setAttribute('aria-hidden', 'false'); }
+function dlgClose() { dlg.classList.remove('open'); dlg.setAttribute('aria-hidden', 'true'); }
 
 /* ---------- Navigation ---------- */
 let view = 'discover', tab = 'home';
@@ -772,13 +788,16 @@ document.addEventListener('click', e => {
   const tb = t.closest('[data-tab]'); if (tb) { liteTab = tb.dataset.tab; renderAll(); return; }
   const th = t.closest('[data-thumb]');
   if (th) { const v = +th.dataset.thumb; thumbs = thumbs === v ? 0 : v; renderAll(); return; }
-  if (t.closest('[data-np-presets], [data-library]')) { toast('Not available in this prototype'); return; }
+  if (t.closest('[data-np-presets], [data-mic]')) { toast('Not available in this prototype'); return; }
+  if (t.closest('[data-library]')) { const n = src.name; if (library.has(src.id)) { library.delete(src.id); toast(n + ' removed from Your Library'); } else { library.add(src.id); toast(n + ' added to Your Library'); } renderAll(); return; }
+  if (t.closest('[data-dlgcancel]')) { dlgClose(); return; }
+  if (t.closest('[data-dlgremove]')) { dlgClose(); presets.delete(src.id); presetDot = true; toast(src.name + ' removed from Presets'); renderAll(); return; }
   if (t.closest('[data-skip]')) { if (src.live) return; if (skipsLeft > 0) skipsLeft--; songIdx++; pos = 0; thumbs = 0; renderAll(); return; }
   if (t.closest('[data-addpl]')) { plSheet.classList.add('open'); plSheet.setAttribute('aria-hidden', 'false'); return; }
   if (t.closest('[data-plclose]')) { plClose(); return; }
   if (t.closest('[data-plnew]')) { toast('Not available in this prototype'); return; }
   if (t.closest('[data-pladd]')) { plSongs++; document.getElementById('plCount').textContent = plSongs + (plSongs === 1 ? ' song' : ' songs'); plClose(); toast('Song Added To My Playlist'); return; }
-  const pr = t.closest('[data-preset]'); if (pr) { if (presets.has(src.id)) { presets.delete(src.id); toast('Removed from presets'); } else { presets.add(src.id); toast('Saved to presets'); } renderAll(); return; }
+  const pr = t.closest('[data-preset]'); if (pr) { if (presets.has(src.id)) { dlgOpen(src.name); } else { presets.add(src.id); presetDot = true; toast(src.name + ' added to Presets'); renderAll(); } return; }
   if (t.closest('[data-pp]')) { playing = !playing; renderPP(); return; }
   const p = t.closest('[data-play]'); if (p) { play(p.dataset.play); return; }
 });
