@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f8f9">
+<base href="../">
+<title>iHeart prototype A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+
+/* Layout: one iPhone-sized device centered on a quiet backdrop, label strip above it. Single light theme, matching the light Figma screens. */
+:root {
+  --backdrop: #dde1e4;
+  --page: #f6f8f9;
+  --sheet: #ffffff;
+  --brand: #c6002b;
+  --ink: #27292d;
+  --ink-2: #3f4447;
+  --muted: #717276;
+  --track: #e6eaed;
+  --edge: #a9afb2;
+  --link: #0054b7;          /* blue600 */
+  --section-title: #3e4446; /* sectionTitle, grey500 */
+  --desc: #707177;          /* listItemDescription, grey400 */
+  --preset-bg: #ffffff;     /* presetCellBackground */
+  --ios-off: rgba(120,120,128,.16);
+  --ios-on: #34c759;
+  --accent: #c6002b;        /* on_surface/brand */
+  --emphasis: #c6002b;      /* container/emphasis */
+  --on-emphasis: #ffffff;   /* text on the selected segment */
+  --fab-bg: #27292d;        /* container/primary (play and pause buttons) */
+  --fab-fg: #ffffff;        /* on_surface/primary_inverse */
+  --edge-40: rgba(169,175,178,.4);
+  --hairline: rgba(39,41,45,.06);
+  --logo: #000000;          /* on_surface/brand_monochrome */
+  --homebar: #000000;
+  /* Tab bar and mini player progress, from production iOS (Color+Components.swift: toolbarDefault, toolbarActive, progressBar*) */
+  --tab-default: #707177;   /* grey400 */
+  --tab-active: #c5002b;    /* red600 */
+  --progress: #cd202d;      /* red500 */
+  --progress-track: #e6eaec;/* grey200 */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  color-scheme: light;
+}
+/* Dark theme follows the browser or system setting (prefers-color-scheme), using the dark values from the Figma dark screens */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --backdrop: #121314;
+    --page: #000000;        /* surface/app */
+    --sheet: #27292d;       /* container/primary_inverse */
+    --ink: #ffffff;         /* on_surface/primary */
+    --ink-2: #e6eaed;       /* on_surface/secondary */
+    --muted: #717276;
+    --track: #3f4447;       /* container/tertiary */
+    --edge: #717277;        /* container/secondary */
+    --link: #75c7f7;
+    --section-title: #e6eaec;
+    --desc: #a9aeb1;
+    --preset-bg: #3e4446;
+    --ios-off: rgba(120,120,128,.32);
+    --accent: #f4747c;
+    --emphasis: #f4747c;
+    --on-emphasis: #27292d;
+    --fab-bg: #ffffff;
+    --fab-fg: #27292d;
+    --edge-40: rgba(113,114,119,.4);
+    --hairline: rgba(255,255,255,.08);
+    --logo: #ffffff;
+    --homebar: #ffffff;
+    --tab-default: #a9aeb1;
+    --tab-active: #ffffff;
+    --progress-track: #3e4446;
+    color-scheme: dark;
+  }
+}
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--backdrop); color: var(--ink); font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+}
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+
+.stage { height: 100%; display: flex; flex-direction: column; align-items: center; padding-block: 16px; gap: 12px; }
+.label { width: min(414px, 100%); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.label b { font-size: 15px; font-weight: 700; letter-spacing: .01em; }
+.label span { font-size: 13px; color: var(--ink-2); }
+
+.device {
+  position: relative; width: min(414px, 100%); flex: 1; max-height: 896px; min-height: 0;
+  background: var(--page); border-radius: 44px; overflow: hidden;
+  box-shadow: 0 0 0 10px #111, 0 24px 60px rgba(0,0,0,.25);
+  display: flex; flex-direction: column;
+  margin-block: 10px;
+}
+/* On a phone the prototype fills the screen like the real app; the app's own 16px content padding is the gutter. */
+@media (max-width: 480px) {
+  body { padding-left: 0; padding-right: 0; background: var(--page); }
+  .stage { padding-block: 0; gap: 0; }
+  .label { display: none; }
+  .device { width: 100%; max-height: none; border-radius: 0; box-shadow: none; margin-block: 0; }
+}
+@media (max-width: 400px) {
+  .device .sechead { gap: 6px; }
+  .device .sechead h2 { font-size: 18px; }
+  .device .chip { padding: 0 8px; gap: 2px; }
+  .device .chip.loc svg { display: none; }
+}
+
+/* Header */
+.top { flex: none; background: var(--page); z-index: 3; }
+.device[data-view="lite"] .top { background: var(--sheet); }
+.status { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px 0 40px; font-weight: 600; font-size: 16px; }
+.status svg { display: block; }
+.nav { height: 44px; display: flex; align-items: center; padding: 0 16px 0 14px; gap: 12px; }
+.nav .logo { flex: none; }
+.nav .spacer { flex: 1; }
+.iconbtn { width: 32px; height: 32px; display: grid; place-items: center; color: var(--ink); }
+.ew { display: inline-flex; align-items: center; justify-content: center; gap: 5px; vertical-align: middle; }
+.ei, .ei > span { display: inline-flex; width: 16px; height: 16px; }
+.ei svg { width: 100%; height: 100%; }
+.livetoggle .ei, .livetoggle .ei > span { width: 14px; height: 14px; }
+.ei .on, [data-state="lite"] .ei .off, .livetoggle[aria-checked="true"] .ei .off { display: none; }
+[data-state="lite"] .ei .on, .livetoggle[aria-checked="true"] .ei .on { display: inline-flex; }
+.livetoggle { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink); margin-right: 4px; }
+.ios { width: 40px; height: 20px; border-radius: 100px; background: var(--ios-off); padding: 2px; transition: background .2s; }
+.ios i { display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 3px 1px rgba(0,0,0,.06), 0 3px 8px rgba(0,0,0,.15), 0 0 0 1px rgba(0,0,0,.04); transition: transform .2s; }
+.livetoggle[aria-checked="true"] .ios { background: var(--ios-on); }
+.livetoggle[aria-checked="true"] .ios i { transform: translateX(20px); }
+
+/* Views */
+.views { position: relative; flex: 1; min-height: 0; }
+.view { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; transition: opacity .15s; }
+.view::-webkit-scrollbar { display: none; }
+.view.fading { opacity: 0; }
+.col { display: flex; flex-direction: column; gap: 16px; padding: 0 16px 24px; }
+
+/* Controls */
+.seg { padding: 6px 0; }
+.seg .track { position: relative; height: 36px; border-radius: 999px; background: var(--track); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; }
+.seg .track::after { content: ""; position: absolute; inset: 0; border-radius: 999px; border: 1px solid var(--edge-40); pointer-events: none; }
+.seg .pill { position: absolute; top: 4px; left: 4px; height: 28px; width: calc(50% - 6px); border-radius: 999px; background: var(--emphasis); box-shadow: 1px 1px 3px rgba(39,41,45,.12); transition: transform .25s cubic-bezier(.3,.7,.2,1); }
+.seg[data-state="lite"] .pill { transform: translateX(calc(100% + 4px)); }
+.seg button { position: relative; z-index: 1; height: 28px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink-2); transition: color .2s; }
+.seg[data-state="discover"] .b-discover, .seg[data-state="lite"] .b-lite { color: var(--on-emphasis); }
+.seg.fix { padding: 4px 0; }
+.seg.fix .track { height: 40px; gap: 6px; padding: 6px; box-shadow: inset 0 1px 4px rgba(0,0,0,.10); }
+.seg.fix .track::after { display: none; }
+.seg.fix .pill { top: 6px; left: 6px; width: calc(50% - 9px); }
+.seg.fix[data-state="lite"] .pill { transform: translateX(calc(100% + 6px)); }
+
+.tog { position: relative; height: 44px; border-radius: 999px; background: var(--sheet); display: flex; align-items: center; justify-content: center; gap: 12px; }
+.tog::after { content: ""; position: absolute; inset: 0; border-radius: 999px; border: 1px solid var(--edge-40); pointer-events: none; }
+.tog .lbl { font-size: 15px; font-weight: 500; color: var(--ink-2); padding: 12px 4px; }
+.tog .sw { width: 51px; height: 31px; border-radius: 999px; background: var(--edge); padding: 2px; transition: background .25s; }
+.tog .sw i { display: block; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 1px 1px 3px rgba(39,41,45,.12), 0 2px 6px rgba(0,0,0,.12); transition: transform .25s cubic-bezier(.3,.7,.2,1); }
+.tog[data-state="lite"] .sw { background: var(--brand); }
+.tog[data-state="lite"] .sw i { transform: translateX(20px); }
+.noanim, .noanim * { transition: none !important; }
+
+/* Discover */
+.banner { width: 100%; aspect-ratio: 382 / 151; border-radius: 8px; object-fit: cover; }
+.ad { width: 320px; max-width: 100%; aspect-ratio: 320 / 50; margin: 0 auto; }
+.sec { display: flex; flex-direction: column; gap: 12px; }
+.sechead { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.sechead { flex-wrap: wrap; }
+.sechead h2 { margin: 0; font-size: 20px; font-weight: 600; flex: 1; letter-spacing: -.01em; white-space: nowrap; color: var(--section-title); }
+.sechead .ico { color: var(--ink); display: flex; }
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--sheet); color: var(--link); font-size: 12px; font-weight: 600; box-shadow: 0 1px 2px rgba(39,41,45,.06); white-space: nowrap; }
+.row { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+.row::-webkit-scrollbar { display: none; }
+.row > * { flex: none; scroll-snap-align: start; }
+.t56 { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; background: var(--preset-bg); }
+.t66 { width: 66px; height: 66px; border-radius: 6px; object-fit: cover; background: var(--sheet); }
+.round { border-radius: 50%; }
+.dial { width: 142px; min-height: 76px; background: var(--sheet); border-radius: 8px; padding: 10px 8px 8px; display: flex; flex-direction: column; gap: 2px; position: relative; text-align: left; box-shadow: 0 1px 2px rgba(39,41,45,.06); }
+.dial b { font-size: 14px; font-weight: 600; }
+.dial span { font-size: 12px; color: var(--desc); padding-right: 28px; line-height: 1.3; }
+.dial .play { position: absolute; right: 8px; bottom: 8px; padding: 0; display: flex; }
+.wide { height: 36px; border-radius: 999px; background: var(--sheet); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--accent); box-shadow: 0 1px 2px rgba(39,41,45,.06); width: 100%; }
+.wide.ink { color: var(--ink); width: auto; padding: 0 20px; align-self: center; }
+.pills { display: flex; gap: 8px; }
+/* Your Library buttons: outlined pills, 1px on_surface/primary border, no fill */
+.pills button { height: 36px; padding: 0 16px; border-radius: 999px; background: transparent; border: 1px solid var(--ink); font-size: 14px; font-weight: 600; color: var(--ink); }
+.trendlist { display: flex; flex-direction: column; gap: 8px; }
+.trend { display: grid; grid-template-columns: 40px 1fr; align-items: center; text-align: left; width: 100%; }
+.trend .num { height: 40px; color: var(--accent); display: flex; align-items: center; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.trend .card { display: flex; align-items: center; gap: 8px; height: 56px; background: var(--sheet); border-radius: 6px; overflow: hidden; min-width: 0; }
+.trend .card img { width: 56px; height: 56px; flex: none; object-fit: cover; }
+.trend p { margin: 0; padding-right: 12px; font-size: 14px; font-weight: 600; line-height: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wide.link { height: 32px; color: var(--link); }
+.rank { display: flex; align-items: flex-start; text-align: center; }
+.rank .digit { height: 92px; display: flex; align-items: flex-end; color: var(--accent); margin-right: -4px; }
+.rank .numeral { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.12)); }
+.rank .cc { position: relative; width: 92px; display: flex; flex-direction: column; gap: 12px; }
+.rank .cc img { width: 92px; height: 92px; border-radius: 6px; object-fit: cover; box-shadow: var(--shadow); }
+.rank.artist .cc img { border-radius: 50%; }
+.rank b { font-size: 14px; font-weight: 600; line-height: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rank small { font-size: 12px; line-height: 16px; color: var(--ink-2); margin-top: -8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cover { display: flex; flex-direction: column; justify-content: flex-end; padding: 10px; color: #fff; font-weight: 800; letter-spacing: -.01em; line-height: 1.05; font-size: 15px; text-transform: none; background: var(--c, #333); }
+.cover.sm { font-size: 9px; padding: 6px; }
+.cover em { font-style: normal; font-size: .62em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-bottom: 4px; }
+.artist .cover { align-items: center; justify-content: center; font-size: 30px; text-align: center; }
+
+/* Lite */
+.sheet { background: var(--sheet); border-radius: 0 0 24px 24px; box-shadow: 0 4px 12px rgba(39,41,45,.08); padding: 0 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+.art { width: min(316px, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: 6px; object-fit: cover; }
+.meta { display: flex; align-items: center; gap: 8px; }
+.meta div { flex: 1; min-width: 0; }
+.meta h3 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta p { margin: 2px 0 0; font-size: 16px; color: var(--ink-2); }
+.thumb { width: 34px; height: 34px; display: grid; place-items: center; color: var(--ink); }
+.thumb.on { color: var(--accent); }
+.scrub { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.scrub .bar { flex: 1; height: 3px; border-radius: 2px; background: var(--track); position: relative; }
+.scrub .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 2px; }
+.ctrls { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.ctrls .big { width: 56px; height: 56px; border-radius: 50%; background: var(--fab-bg); color: var(--fab-fg); display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.tabs { display: flex; justify-content: space-between; padding: 8px 16px 0; }
+.tabs button { font-size: 16px; font-weight: 600; padding: 10px 6px 12px; color: var(--ink); position: relative; }
+/* Lite content tabs per production NewAppSlidingTabCollectionView: every title grey600 (white in dark), semibold 16;
+   only the underline marks the selected tab (red600 light, red300 dark) */
+.tabs button[aria-selected="false"] { color: var(--ink); font-weight: 600; }
+.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 4px; height: 2px; background: var(--accent); border-radius: 2px; }
+.tile108 { width: 108px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+/* Lite tiles use production's cardBackground behind station art (white light, #27292C dark), per FocusModeCarouselCell */
+.tile108 img, .tile108 .cover { width: 108px; height: 108px; border-radius: 6px; object-fit: cover; background: var(--sheet); }
+.tile108 .round { border-radius: 50%; }
+.tile108 b { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.tile108.now b { color: var(--accent); }
+/* Empty preset slot, from the preset_button component (Show Artwork off, Show Add Icon on) */
+.emptypreset { flex: none; border-radius: 6px; background: var(--track); box-shadow: 0 1px 3px rgba(0,0,0,.12); display: grid; place-items: center; color: var(--ink-2); }
+.emptypreset.s56 { width: 56px; height: 56px; }
+.emptypreset.s108 { width: 108px; height: 108px; }
+
+/* Bottom */
+.bottom { flex: none; background: var(--sheet); z-index: 3; }
+.mini { height: 63px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 4px; position: relative; box-shadow: inset 0 -2px 0 var(--progress-track); }
+.device[data-view="lite"] .mini { display: none; }
+.mini img { width: 52px; height: 52px; object-fit: cover; }
+.mini .txt { flex: 1; min-width: 0; font-size: 12px; line-height: 1.4; }
+.mini .txt b, .mini .txt span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini .txt b { font-weight: 600; }
+.mini .prog { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--progress); }
+.mini .pp { width: 40px; height: 40px; border-radius: 50%; background: var(--fab-bg); color: var(--fab-fg); display: grid; place-items: center; }
+/* Tab bar per production: no divider, 12pt labels, colors from production iOS toolbar tokens */
+.tabbar { height: 56px; display: grid; grid-template-columns: repeat(5, 1fr); }
+.tabbar div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; color: var(--tab-default); }
+.tabbar div.on { color: var(--tab-active); font-weight: 600; }
+.homebar { height: 21px; display: grid; place-items: center; }
+.homebar i { width: 134px; height: 5px; border-radius: 3px; background: var(--homebar); }
+
+/* Shadows, matched to the Figma screens: the library's standard card shadow (0 1 3, black 12%) on
+   tiles, cards, chips and buttons, and the Top Sheet's 0 3 5 shadow on Lite's now playing sheet. */
+:root { --shadow: 0 1px 3px rgba(0,0,0,.12); }
+.t56, .t66, .emptypreset, .chip, .dial, .wide, .trend .card img, .mini img, .mini .pp, .art, .ctrls .big, .tile108 img { box-shadow: var(--shadow); }
+.trend .card { overflow: visible; }
+.trend .card img { border-radius: 6px 0 0 6px; }
+.trend .num svg { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.12)); }
+.sheet { box-shadow: 0 3px 5px rgba(0,0,0,.12); }
+
+/* Live today spacing, measured from the production screenshots: Rewind banner starts 20pt below the
+   header, and the Lite album art starts 12pt below it (there is no control in between). */
+.v-live #discoverCol { padding-top: 20px; }
+.v-live .sheet { padding-top: 12px; }
+
+/* Options with a control: the visible control starts 20pt below the header, matching production's first
+   item, then the standard 16pt section gap to the content below. The segmented controls keep their 48pt tap
+   area, so negative margins cancel the invisible padding around the visible track. */
+.v-e2 .seg, .v-fix2 .seg { margin-block: -6px; }
+.v-fix2 .seg.fix { margin-block: -4px; }
+.v-e2 #discoverCol, .v-fix2 #discoverCol, .v-f #discoverCol, .v-f3 #discoverCol { padding-top: 20px; }
+.v-e2 .sheet, .v-fix2 .sheet, .v-f .sheet, .v-f3 .sheet { padding-top: 20px; }
+
+/* Option F3, equal halves: no gaps, each label fills its half of the pill and is centered in it, switch in the middle */
+.tog.halves { gap: 0; padding: 0 6px; justify-content: stretch; }
+.tog.halves .lbl { flex: 1; text-align: center; padding: 13px 0; }
+
+@media (max-width: 480px) {
+  /* On a real phone the system status bar is already there, so drop the mock one and let the header sit
+     under the real one, filling the top safe area with the header color like the app does. */
+  html, body { background: var(--page); }
+  html[data-view="lite"], html[data-view="lite"] body { background: var(--sheet); }
+  /* iOS Safari paints its top bar in a solid color only when a visible fixed bar touches the top edge;
+     otherwise it fades. So on phones the header is fixed to the top, and the device is padded to match. */
+  .top { position: fixed; top: 0; left: 0; right: 0; }
+  .device { padding-top: calc(44px + env(safe-area-inset-top, 0px)); }
+  .status { display: none; }
+  .top { padding-top: env(safe-area-inset-top, 0px); }
+  .bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .homebar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+
+/* ---------- Study prototype additions ---------- */
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--page); }
+.tabbar div { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mini { cursor: pointer; }
+.device[data-view="lite"][data-section="home"] .mini { display: none; }
+.device:not([data-view="lite"]) .mini, .device[data-section="search"] .mini { display: flex; }
+.mini .txt b.dim { font-weight: 400; color: var(--ink-2); }
+
+/* Search */
+.stitle { height: 44px; display: flex; align-items: center; padding: 0 16px; font-size: 24px; font-weight: 700; }
+.sbox { margin: 8px 16px 12px; height: 40px; border-radius: 10px; background: var(--track); display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--ink-2); }
+.sbox input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
+.sbox .clear { width: 22px; height: 22px; border-radius: 50%; background: var(--edge); color: #fff; display: grid; place-items: center; font-size: 14px; line-height: 1; }
+.sresults { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 24px; scrollbar-width: none; }
+.sresults::-webkit-scrollbar { display: none; }
+.sresults h4 { margin: 16px 0 8px; font-size: 18px; font-weight: 600; color: var(--section-title); }
+.res { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 0; text-align: left; }
+.res img { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; background: var(--sheet); box-shadow: var(--shadow); flex: none; }
+.res img.round { border-radius: 50%; }
+.res div { flex: 1; min-width: 0; }
+.res b { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res span { display: block; font-size: 13px; color: var(--desc); margin-top: 2px; }
+.res .playing { color: var(--accent); font-size: 12px; font-weight: 600; }
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cats button { height: 64px; border-radius: 8px; color: #fff; font-weight: 700; font-size: 15px; text-align: left; padding: 10px 12px; display: flex; align-items: flex-end; }
+.empty { color: var(--ink-2); font-size: 15px; padding: 24px 0; text-align: center; }
+
+/* Full screen players: Lite sheet (Design A) and Now Playing (Design B) */
+.overlay { position: absolute; inset: 0; z-index: 10; background: var(--sheet); display: flex; flex-direction: column; transform: translateY(100%); transition: transform .32s cubic-bezier(.3,.7,.2,1); visibility: hidden; }
+.overlay.open { transform: none; visibility: visible; }
+.overlay.instant { transition: none; }
+.ohead { flex: none; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.ohead .t { flex: 1; text-align: center; min-width: 0; }
+.ohead .t b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ohead .t span { display: block; font-size: 12px; color: var(--desc); }
+.ohead button { width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink); }
+.obody { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.obody::-webkit-scrollbar { display: none; }
+#liteSheet .obody { background: var(--page); }
+#liteSheet .sheet { padding-top: 4px; }
+.nptabs { display: flex; justify-content: center; gap: 24px; padding: 4px 16px 0; }
+.nptabs span { font-size: 15px; font-weight: 600; padding: 8px 2px 10px; color: var(--ink-2); position: relative; }
+.nptabs span.on { color: var(--ink); }
+.nptabs span.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: var(--accent); border-radius: 2px; }
+.np { display: flex; flex-direction: column; gap: 18px; padding: 12px 24px 24px; }
+.np .art { width: 100%; max-width: 360px; }
+.np .meta h3 { font-size: 22px; }
+.np .ctrls { gap: 36px; }
+.np .extras { display: flex; justify-content: center; gap: 12px; }
+.np .extras span { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--edge-40); display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.ctrls button:disabled { opacity: .3; cursor: default; }
+.livepill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
+.livepill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+/* Toast */
+.toast { position: absolute; left: 50%; bottom: 150px; transform: translate(-50%, 12px); opacity: 0; z-index: 30; background: var(--ink); color: var(--page); font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 999px; white-space: nowrap; transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 480px) { .overlay { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } }
+/* Screenshot modes for the study images (?shot=...) */
+.shot .label { display: none; }
+</style>
+
+</head>
+<body>
+<div class="stage">
+  <div class="label"><b>Design A · Mini player opens Lite</b><span>Tap the mini player</span></div>
+  <div class="device" id="device" data-view="discover" data-section="home">
+    <div class="top">
+      <div class="status">
+        <span>9:41</span>
+        <svg width="72" height="12" viewBox="0 0 72 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3.2a9.6 9.6 0 0 1 12.8 0l-1.3 1.4a7.7 7.7 0 0 0-10.2 0zM32.4 5.9a6 6 0 0 1 8 0l-1.3 1.4a4.1 4.1 0 0 0-5.4 0zM34.8 8.6a2.4 2.4 0 0 1 3.2 0L36.4 10.4z"/><rect x="47" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="49" y="2.5" width="18" height="7" rx="1.5"/><path d="M70.5 4v4a2 2 0 0 0 0-4z" fill-opacity=".4"/></g></svg>
+      </div>
+      <div class="nav" id="homeNav">
+        <svg class="logo" style="color: var(--logo)" fill="currentColor" width="112" height="24" viewBox="14 10 112 24" aria-label="iHeart"><g id="logo"></g></svg>
+        <span class="spacer"></span>
+        <span class="iconbtn" data-icon="bell" aria-label="Notifications"></span>
+        <span class="iconbtn" data-icon="settings" aria-label="Settings"></span>
+      </div>
+      <div class="stitle" id="searchNav" hidden>Search</div>
+    </div>
+
+    <div class="views" id="homeViews">
+      <div class="view" id="v-discover"><div class="col" id="discoverCol"></div></div>
+      <div class="view" id="v-lite" hidden><div id="liteCol"></div></div>
+    </div>
+    <div class="views" id="searchView" hidden style="display:flex;flex-direction:column">
+      <label class="sbox"><span data-icon="search"></span><input id="q" type="text" placeholder="Stations, artists, podcasts, playlists" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="clear" id="qClear" aria-label="Clear" hidden>&times;</button></label>
+      <div class="sresults" id="results"></div>
+    </div>
+
+    <div class="bottom">
+      <div class="mini" id="mini" role="button" aria-label="Open player">
+        <img id="miniArt" src="img/nowplaying.jpg" alt="">
+        <div class="txt"><span id="miniL1"></span><b id="miniL2"></b><span id="miniL3"></span></div>
+        <button class="iconbtn" data-icon="grid" data-preset style="width:40px;height:40px" aria-label="Save to presets"></button>
+        <button class="pp" data-pp aria-label="Pause"></button>
+        <i class="prog"></i>
+      </div>
+      <div class="tabbar">
+        <div class="on" data-nav="home"><span data-icon="home"></span>Home</div>
+        <div data-nav="search"><span data-icon="search"></span>Search</div>
+        <div data-nav="radio"><span data-icon="radio"></span>Radio</div>
+        <div data-nav="podcasts"><span data-icon="podcasts"></span>Podcasts</div>
+        <div data-nav="playlists"><span data-icon="playlists"></span>Playlists</div>
+      </div>
+      <div class="homebar"><i></i></div>
+    </div>
+
+    <!-- Design A: Lite opens over everything from the mini player -->
+    <div class="overlay" id="liteSheet" aria-hidden="true">
+      <div class="status"><span>9:41</span><span></span></div>
+      <div class="ohead"><button data-close aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="t"></span><button aria-label="More"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+      <div class="obody" id="liteSheetBody"></div>
+    </div>
+
+    <!-- Design B: the mini player opens today's Now Playing screen -->
+    <div class="overlay" id="nowPlaying" aria-hidden="true">
+      <div class="status"><span>9:41</span><span></span></div>
+      <div class="ohead"><button data-close aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="t"><b id="npStation"></b><span id="npSub"></span></span><button aria-label="Share"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
+      <div class="nptabs" id="npTabs"><span class="on">Now Playing</span><span>Station</span><span>Lyrics</span></div>
+      <div class="obody"><div class="np" id="npBody"></div></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+const DESIGN = "a"; // a = mini player opens Lite, b = Discover | Lite on Home
+const I = {
+  bell: '<svg width="27" height="26" viewBox="0 0 27 26"><path d="M18 12.75C18 9.68 16.36 7.11 13.5 6.43V5.75C13.5 4.92 12.83 4.25 12 4.25C11.17 4.25 10.5 4.92 10.5 5.75V6.43C7.63 7.11 6 9.67 6 12.75L6 17.75L4 19.75L4 20.75L20 20.75V19.75L18 17.75L18 12.75ZM12 23.75C12.14 23.75 12.27 23.74 12.4 23.71C13.05 23.57 13.58 23.13 13.84 22.53C13.94 22.29 13.99 22.03 13.99 21.75L9.99 21.75C10 22.85 10.89 23.75 12 23.75Z" fill="currentColor"/><circle cx="20" cy="7" r="6.5" fill="#C6002B" style="stroke: var(--page)"/><path d="M19.7148 10V4.7749H19.6401L18.0625 5.89111V4.82324L19.7192 3.65869L20.8486 3.65869V10H19.7148Z" fill="#fff"/></svg>',
+  settings: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M19.64 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.17-1.65c.2-.15.25-.42.12-.64l-2.06-3.46c-.12-.22-.4-.3-.63-.22l-2.56 1c-.53-.4-1.11-.73-1.74-.98l-.39-2.65A.5.5 0 0 0 14.06 2H9.95a.5.5 0 0 0-.5.42l-.4 2.65c-.62.25-1.2.59-1.73.98l-2.56-1a.5.5 0 0 0-.63.22L2.07 8.73c-.13.22-.07.49.12.64l2.17 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.17 1.65c-.2.15-.25.42-.12.64l2.06 3.46c.12.22.4.3.63.22l2.56-1c.53.4 1.11.73 1.74.98l.39 2.65c.03.24.25.42.5.42h4.11c.26 0 .47-.18.5-.42l.4-2.65c.62-.25 1.2-.59 1.73-.98l2.56 1c.24.09.5 0 .63-.22l2.06-3.46c.13-.22.07-.49-.12-.64l-2.17-1.65ZM12 15.5c-1.98 0-3.6-1.57-3.6-3.5s1.62-3.5 3.6-3.5 3.6 1.57 3.6 3.5-1.62 3.5-3.6 3.5Z" fill="currentColor"/></svg>',
+  preset: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6a2 2 0 0 1 2-2h4.67v6.67H4zM13.33 4H18a2 2 0 0 1 2 2v4.67h-6.67zM4 13.33h6.67V20H6a2 2 0 0 1-2-2zM13.33 13.33H20V18a2 2 0 0 1-2 2h-4.67z"/></svg>',
+  edit: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.46V20.5c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1a.49.49 0 0 0-.15.36ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg>',
+  location: '<svg width="16" height="16" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M13.9 2.1c.2.2.25.5.13.75L8.88 13.71a.67.67 0 0 1-1.25-.12L6.59 9.4 2.4 8.36a.67.67 0 0 1-.12-1.25L13.14 1.96c.25-.12.56-.07.76.13ZM4.54 7.51l2.76.7c.24.05.43.24.49.48l.69 2.76 3.54-7.49-7.48 3.55Z" fill="currentColor"/></svg>',
+  chevron: '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M10.77 5.85 8 8.63 5.22 5.85a.71.71 0 0 0-1.01 1.01L7.5 10.14c.28.28.73.28 1.01 0l3.29-3.28a.71.71 0 0 0-1.02-1.01Z" fill="currentColor"/></svg>',
+  play: '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#C6002B"/><path d="M10 15.06V8.94c0-.36.41-.57.7-.35l4.08 3.06c.24.18.24.52 0 .7L10.7 15.41c-.29.22-.7.01-.7-.35Z" fill="#fff"/></svg>',
+  scan: '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1.33" y="4.6" width="1.1" height="6.8" rx=".55"/><rect x="3.55" y="6.3" width="1.1" height="3.4" rx=".55"/><rect x="5.5" y="5.2" width="1.1" height="5.6" rx=".55"/><rect x="7.45" y="4.1" width="1.1" height="7.8" rx=".55"/><rect x="7.45" y="1.33" width="1.1" height="1.67" rx=".55"/><rect x="7.45" y="13" width="1.1" height="1.67" rx=".55"/><rect x="9.39" y="5.2" width="1.1" height="5.6" rx=".55"/><rect x="11.33" y="6.3" width="1.1" height="3.4" rx=".55"/><rect x="13.55" y="4.6" width="1.1" height="6.8" rx=".55"/></svg>',
+  grid: '<svg width="40" height="40" viewBox="0 0 40 40" fill="currentColor"><path d="M9.33 12A2.67 2.67 0 0 1 12 9.33h6.22v8.89H9.33zM21.78 9.33H28A2.67 2.67 0 0 1 30.67 12v6.22h-8.89zM9.33 21.78h8.89v8.89H12A2.67 2.67 0 0 1 9.33 28zM21.78 21.78h8.89V28A2.67 2.67 0 0 1 28 30.67h-6.22z"/></svg>',
+  pause: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.5" height="14" rx="1.75"/><rect x="13.5" y="5" width="3.5" height="14" rx="1.75"/></svg>',
+  playArrow: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.8v12.4c0 .8.86 1.28 1.53.86l9.7-6.2a1 1 0 0 0 0-1.72l-9.7-6.2C8.86 4.52 8 5 8 5.8Z"/></svg>',
+  home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21.73 10.05 12.54 2.17c-.27-.23-.81-.23-1.08 0l-9.19 7.88c-.18.15-.27.3-.27.45v10.89c0 .3.36.61.81.61h18.38c.45 0 .81-.31.81-.61V10.5c0-.15-.09-.3-.27-.45Z"/></svg>',
+  search: '<svg width="24" height="24" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M14.28 16.17a7.4 7.4 0 0 1-3.77 1.02C6.36 17.19 3 13.79 3 9.6S6.36 2 10.5 2s7.5 3.4 7.5 7.6c0 1.91-.7 3.66-1.85 5l4.55 5.36a1.24 1.24 0 0 1-1.85 1.6l-4.58-5.4Zm.8-6.57c0 2.56-2.04 4.63-4.57 4.63S5.93 12.15 5.93 9.6s2.05-4.64 4.58-4.64 4.57 2.08 4.57 4.64Z" fill="currentColor"/></svg>',
+  radio: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16.86 16.95a.43.43 0 0 1-.6-.09.44.44 0 0 1 .11-.63 7.2 7.2 0 0 0 2.93-5.52c0-3.79-3.22-6.86-7.2-6.86S4.9 6.93 4.9 10.71c0 2.17 1.06 4.11 2.71 5.37.21.16.25.45.08.64a.45.45 0 0 1-.6.06A7.6 7.6 0 0 1 4 10.71C4 6.45 7.63 3 12.1 3s8.1 3.45 8.1 7.71a7.6 7.6 0 0 1-3.34 6.24Z"/><path d="M15.54 14.68a.8.8 0 0 1-1.12-.17c-.33-.41-.18-1 .2-1.35a3.33 3.33 0 0 0 1.08-2.45c0-1.89-1.61-3.43-3.6-3.43s-3.6 1.54-3.6 3.43c0 .93.39 1.77 1.02 2.39.38.38.51.99.15 1.38a.8.8 0 0 1-1.1.12 5.06 5.06 0 0 1-1.87-3.9c0-2.84 2.42-5.14 5.4-5.14s5.4 2.3 5.4 5.14c0 1.6-.76 3.03-1.96 3.97Z"/><path d="M13.9 10.71c0 .8-.57 1.47-1.35 1.67v3.48h.15c.13 0 .26.06.34.15l3.83 4.29c.25.28.04.7-.34.7H7.67c-.38 0-.59-.42-.34-.7l3.83-4.29a.45.45 0 0 1 .34-.15h.15v-3.48a1.72 1.72 0 0 1-1.35-1.67c0-.94.8-1.71 1.8-1.71s1.8.77 1.8 1.71Z"/></svg>',
+  podcasts: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.63 18.54a.98.98 0 0 1 1.97 0h1.96c.54 0 .98.44.98.98V21H6.69v-1.48c0-.54.44-.98.98-.98h1.96Z"/><path d="M13.37 3.18c2.66.71 4.29 3.29 3.63 5.76l-1.24 4.7c-.66 2.48-3.34 3.9-6 3.19A5.08 5.08 0 0 1 6 12.57l2.7.72a.83.83 0 0 0 .43-1.6l-2.96-.79.43-1.6 2.96.79a.83.83 0 0 0 .43-1.6l-2.97-.8.35-1.31.1-.3 2.81.75a.83.83 0 0 0 .43-1.6l-2.37-.64c1.17-1.31 3.11-1.91 5.03-1.4Z"/></svg>',
+  playlists: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16.3 3H4.33a1.32 1.32 0 1 0 0 2.64H16.3a1.32 1.32 0 1 0 0-2.64ZM16.3 8.29H4.33a1.32 1.32 0 1 0 0 2.64H16.3a1.32 1.32 0 1 0 0-2.64ZM4.33 13.58h6.65a1.32 1.32 0 1 1 0 2.64H4.33a1.32 1.32 0 1 1 0-2.64ZM14.97 20.34v-5.6c0-.51.56-.83 1.01-.58l4.7 2.8c.43.27.43.89 0 1.14l-4.7 2.8c-.45.27-1.01-.05-1.01-.56Z"/></svg>',
+  thumbDown: '<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor"><path fill-rule="evenodd" d="m10.97 17.43-1.08 5.21c-.11.57.06 1.15.47 1.56.67.66 1.74.66 2.4-.01l6.29-6.3c.42-.42.66-1 .66-1.6V4.91c0-1.25-1.02-2.27-2.27-2.27H7.21c-.91 0-1.73.55-2.08 1.38L1.42 12.67c-.97 2.26.68 4.76 3.13 4.76h6.42Zm2.8-2.28-1.26 6.06 4.92-4.93V4.91H7.22L3.51 13.57c-.32.75.23 1.58 1.04 1.58h9.22Z"/><path d="M23.89 2.64c-1.26 0-2.28 1.02-2.28 2.27v9.1a2.28 2.28 0 0 0 4.55 0v-9.1c0-1.25-1.02-2.27-2.27-2.27Z"/></svg>',
+  thumbUp: '<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor"><path fill-rule="evenodd" d="m16.33 9.9 1.08-5.21c.11-.57-.06-1.15-.47-1.56a1.7 1.7 0 0 0-2.4.01L8.25 9.44c-.42.42-.66 1-.66 1.6v11.37c0 1.25 1.02 2.27 2.28 2.27h10.22c.91 0 1.73-.55 2.08-1.38l3.71-8.65c.97-2.26-.68-4.76-3.13-4.76h-6.42Zm-2.8 2.27 1.26-6.06-4.92 4.93v11.37h10.22l3.7-8.66c.33-.75-.22-1.58-1.03-1.58h-9.22Z"/><path d="M3.41 24.69c1.26 0 2.28-1.02 2.28-2.28v-9.1a2.28 2.28 0 0 0-4.55 0v9.1c0 1.26 1.02 2.28 2.27 2.28Z"/></svg>',
+  savePlaylist: '<svg width="36" height="36" viewBox="0 0 43 43" fill="currentColor"><path d="M23.08 15.98H5.33a1.78 1.78 0 0 0 0 3.55h17.75a1.78 1.78 0 0 0 0-3.55Zm0-7.1H5.33a1.78 1.78 0 0 0 0 3.55h17.75a1.78 1.78 0 0 0 0-3.55Zm8.87 14.2v-5.33a1.78 1.78 0 0 0-3.55 0v5.33h-5.33a1.78 1.78 0 0 0 0 3.55h5.33v5.32a1.78 1.78 0 0 0 3.55 0v-5.32h5.33a1.78 1.78 0 0 0 0-3.55h-5.33ZM5.33 26.63h10.65a1.78 1.78 0 0 0 0-3.55H5.33a1.78 1.78 0 0 0 0 3.55Z"/></svg>',
+  skip: '<svg width="36" height="36" viewBox="0 0 43 43" fill="currentColor"><path d="m13.58 30.26 10.34-7.29c1-.72 1-2.22 0-2.92l-10.34-7.31c-1.2-.82-2.83.02-2.83 1.47v14.58c0 1.45 1.63 2.3 2.83 1.47Zm15.09-17.72v17.92a1.79 1.79 0 0 0 3.58 0V12.54a1.79 1.79 0 0 0-3.58 0Z"/></svg>',
+  plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M18 13h-5v5a1 1 0 1 1-2 0v-5H6a1 1 0 1 1 0-2h5V6a1 1 0 1 1 2 0v5h5a1 1 0 1 1 0 2Z"/></svg>'
+};
+document.getElementById('logo').outerHTML = '<g><path d="M50.84 16.99v15.07h-3.7V16.99h3.7Zm-1.85-5.49c1.2 0 2.19.99 2.19 2.19 0 1.2-.99 2.19-2.19 2.19a2.2 2.2 0 0 1-2.19-2.19c0-1.2.99-2.19 2.19-2.19Z"/><path d="M64.35 32.06v-8.15H56.4v8.15h-3.71V12.54h3.7v8.1h7.96v-8.1h3.7v19.52h-3.7Z"/><path d="M81.71 23.05c-.37-1.82-1.88-3.38-4.15-3.38-2.24 0-3.86 1.56-4.22 3.38h8.37Zm3.76 3.1H73.29c.39 1.67 2.11 3.15 4.22 3.15 1.57 0 2.79-.83 3.39-1.77h4.02c-1.07 3.04-4.04 4.97-7.41 4.97-4.51 0-8.19-3.44-8.19-7.99s3.7-7.96 8.24-7.96c4.46 0 8.11 3.51 8.11 7.96 0 .57-.08 1.07-.21 1.64Z"/><path d="M95.01 19.88c-2.56 0-4.62 2.1-4.62 4.63 0 2.55 2.06 4.66 4.62 4.66 2.58 0 4.61-2.11 4.61-4.66 0-2.52-2.03-4.63-4.61-4.63Zm4.61 9.76h-.05c-.83 1.4-2.5 2.86-5.03 2.86-4.41 0-8.01-3.41-8.01-7.99 0-4.55 3.6-7.96 8.01-7.96 2.37 0 3.99 1.22 5.03 2.63h.05v-2.19h3.7v15.07h-3.7v-2.42Z"/><path d="M105.02 16.99h3.7v2.08h.05c.78-1.32 1.9-2.52 3.83-2.52h.37v3.75h-.91c-1.77 0-3.21 1.38-3.34 3.12v8.64h-3.7V16.99Z"/><path d="M114.24 19.96v-2.97h1.36v-3.41h3.7v3.41h2.59v2.97h-2.59v7.91c0 .52.42.91.89.91h1.7v3.28h-1.7c-2.71 0-4.59-1.72-4.59-4.45v-7.65h-1.36Z"/><path fill="#C6002B" d="M40.86 18.74c0 2.12-1.15 4.21-3.41 6.22a.53.53 0 0 1-.7-.79c2.03-1.8 3.06-3.62 3.06-5.43v-.03c0-1.47-.92-3.2-2.1-3.93a.53.53 0 0 1 .56-.89c1.48.93 2.59 3 2.59 4.82v.03Zm-6.82 4.43a.53.53 0 0 1-.51-.92c1.22-.68 2.03-2 2.04-3.29a2.86 2.86 0 0 0-1.71-2.82.53.53 0 0 1 .49-.93 3.9 3.9 0 0 1 2.27 3.74v.02c0 1.65-1.04 3.34-2.58 4.2Zm-4.22-1.54a2.28 2.28 0 1 1 0-4.56 2.28 2.28 0 0 1 0 4.56Zm-3.51 1.34a.53.53 0 0 1-.72.2c-1.53-.86-2.57-2.55-2.58-4.2v-.02a3.9 3.9 0 0 1 2.27-3.74.53.53 0 0 1 .49.93 2.86 2.86 0 0 0-1.71 2.82c0 1.29.82 2.61 2.04 3.29.25.14.34.46.21.72Zm-3.38 1.95a.53.53 0 0 1-.74.04c-2.27-2-3.42-4.1-3.42-6.22v-.03c0-1.82 1.12-3.89 2.6-4.82a.53.53 0 0 1 .56.89c-1.18.74-2.1 2.46-2.1 3.93v.03c0 1.81 1.03 3.63 3.06 5.43.22.2.24.53.04.75Zm13.23-13.41c-2.63 0-4.98 1.39-6.34 3.42-1.36-2.03-3.71-3.42-6.34-3.42a7.6 7.6 0 0 0-7.59 7.57c0 2.66 1.68 4.57 3.44 6.34l6.88 6.49c.36.34.95.09.95-.41v-5.06a2.65 2.65 0 0 1 5.31 0v5.06c0 .5.59.75.95.41l6.88-6.49c1.76-1.77 3.45-3.68 3.45-6.34a7.6 7.6 0 0 0-7.59-7.57Z"/></g>';
+document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = I[el.dataset.icon]; });
+
+/* Shared content. Identical in all four prototypes. */
+const img = (f, alt='') => `<img src="img/${f}" alt="${alt}">`;
+const dialStations = [
+  ['106.7 Lite FM', "New York's Best Variety"], ['Z100 (100.3)', "New York's #1 Hit Music Station"],
+  ['103.5 KTU', 'The Beat of New York'], ['Power 105.1', "New York's Hip Hop and R&B"], ['107.5 WBLS', '#1 For R&B in New York']
+];
+/* iHeart Podcast Top 100, top seven */
+const podcasts = [
+  ['Stuff You Should Know', img('pod0.jpg')], ['Dateline NBC', img('pod1.jpg')], ['The Breakfast Club', img('pod2.jpg')],
+  ['Crime Junkie', img('pod3.jpg')], ['The Joe Rogan Experience', img('pod4.jpg')],
+  ['Artists on Artists on Artists on Artists', img('pod5.jpg')], ['The Dan Bongino Show', img('pod6.jpg')]
+];
+/* iHeart playlist directory, featured playlists */
+const playlists = [
+  ['2027 Grammy Nominations', img('pl0.jpg')], ['Newly Released', img('pl1.jpg')], ['Hits Now', img('pl2.jpg')],
+  ['Top 2026: Pop', img('pl3.jpg')], ['Jingle Ball Playlist', img('pl4.jpg')], ['Fresh Picks', img('pl5.jpg')], ['Top 2026: Country', img('pl6.jpg')]
+];
+const artists = [
+  ['Taylor Swift', img('art_taylorswift.jpg')], ['Ariana Grande', img('art_arianagrande.jpg')], ['Jonas Brothers', img('art_jonasbrothers.jpg')],
+  ['Sabrina Carpenter', img('art_sabrinacarpenter.jpg')], ['Bruno Mars', img('art_brunomars.jpg')], ['SZA', img('art_sza.jpg')], ['Benson Boone', img('art_bensonboone.jpg')]
+];
+const NUMS = {"1":{"w":18.77,"d":"M 9.92 40 L 9.92 9.57 L 0 16.38 L 0 7.47 L 10.63 0 L 18.77 0 L 18.77 40 L 9.92 40 Z M 10.88 7.56 L 11.04 7.56 L 11.04 38.88 L 17.66 38.88 L 17.66 1.12 L 10.98 1.12 L 1.12 8.05 L 1.12 14.26 L 10.88 7.56 Z"},"2":{"w":28.67,"d":"M 0.36 40 L 0.36 33.91 L 13.82 20.79 L 13.83 20.78 C 16.25 18.41 17.65 16.83 18.44 15.54 C 19.2 14.32 19.42 13.36 19.42 12.17 L 19.42 12.12 C 19.4 10.75 18.89 9.62 18.04 8.83 C 17.2 8.04 15.96 7.53 14.41 7.53 C 10.82 7.53 8.5 9.87 8.43 12.78 L 8.43 14.04 L 0 14.04 L 0 12.76 C 0 5.22 6.36 0 14.36 0 C 22.23 0 28.1 4.84 28.1 11.73 L 28.1 11.79 C 28.1 16.67 25.72 19.93 19.19 26.2 L 19.19 26.2 L 12.69 32.37 L 28.67 32.37 L 28.67 40 L 0.36 40 Z M 10.24 33.47 L 10.24 33.18 L 18.43 25.41 C 24.97 19.12 27 16.16 27 11.79 L 27 11.73 C 27 5.61 21.8 1.1 14.36 1.1 C 7.16 1.1 1.62 5.53 1.13 11.85 C 1.11 12.15 1.1 12.45 1.1 12.76 L 1.1 12.94 L 7.33 12.94 L 7.33 12.76 C 7.41 9.18 10.29 6.43 14.41 6.43 C 17.99 6.43 20.49 8.8 20.52 12.12 L 20.52 12.17 C 20.52 14.93 19.46 16.81 14.59 21.57 L 1.46 34.37 L 1.46 38.9 L 27.57 38.9 L 27.57 33.47 L 10.24 33.47 Z"},"3":{"w":29.7,"d":"M 1.29 29.25 C 1.25 29 1.22 28.74 1.2 28.48 L 1.18 28.17 L 7.43 28.17 L 7.46 28.45 C 7.82 31.42 10.65 33.57 14.94 33.57 C 19.17 33.57 21.98 31.24 21.98 27.92 L 21.98 27.87 C 21.98 24.02 19.14 21.89 14.48 21.89 L 10.15 21.89 L 10.15 17.02 L 14.33 17.02 C 18.36 17.02 21.04 14.74 21.04 11.55 L 21.04 11.5 C 21.04 8.2 18.81 6.28 14.89 6.28 C 11.03 6.28 8.4 8.28 8.07 11.42 L 8.04 11.67 L 1.96 11.67 L 1.99 11.37 C 2.01 11.11 2.04 10.85 2.08 10.59 C 2.95 4.85 7.82 1.08 14.89 1.08 C 22.44 1.08 27.33 4.96 27.33 10.64 L 27.33 10.69 C 27.33 14.46 25.04 17.19 21.75 18.52 C 21.09 18.79 20.39 19 19.66 19.15 L 19.65 19.15 L 19.65 19.28 L 19.68 19.28 C 20.43 19.35 21.14 19.48 21.82 19.65 C 25.98 20.72 28.62 23.69 28.62 28.05 L 28.62 28.1 C 28.62 34.46 23.05 38.92 14.96 38.92 C 7.27 38.92 2.16 34.97 1.29 29.25 Z M 0 27.09 L 8.42 27.09 L 8.54 28.34 C 8.81 30.55 10.98 32.49 14.94 32.49 C 16.86 32.49 18.37 31.96 19.37 31.15 C 20.35 30.35 20.9 29.25 20.9 27.92 L 20.9 27.87 C 20.9 26.24 20.31 25.07 19.31 24.28 C 18.27 23.47 16.67 22.97 14.48 22.97 L 9.07 22.97 L 9.07 15.94 L 14.33 15.94 C 16.15 15.94 17.57 15.43 18.51 14.65 C 19.44 13.88 19.96 12.82 19.96 11.55 L 19.96 11.5 C 19.96 10.11 19.5 9.13 18.74 8.47 C 17.95 7.8 16.69 7.36 14.89 7.36 C 13.14 7.36 11.76 7.81 10.81 8.53 C 9.87 9.24 9.28 10.26 9.14 11.53 L 9.02 12.76 L 0.79 12.76 L 0.91 11.28 C 1.2 7.9 2.72 5.06 5.19 3.06 C 7.66 1.08 11 0 14.89 0 C 18.84 0 22.2 1.01 24.6 2.87 C 27.03 4.75 28.41 7.46 28.41 10.64 L 28.41 10.69 C 28.41 14.53 26.32 17.37 23.31 18.98 C 24.69 19.49 25.91 20.22 26.91 21.17 C 28.7 22.88 29.7 25.24 29.7 28.05 L 29.7 28.1 C 29.7 31.62 28.15 34.63 25.5 36.74 C 22.86 38.83 19.2 40 14.96 40 C 10.76 40 7.19 38.87 4.6 36.85 C 1.98 34.82 0.4 31.94 0.12 28.57 L 0 27.09 Z"},"4":{"w":32.65,"d":"M 18.84 40 L 18.84 32.75 L 0 32.75 L 0 25.55 L 16.18 0 L 27.52 0 L 27.52 24.97 L 32.65 24.97 L 32.65 32.75 L 27.52 32.75 L 27.52 40 L 18.84 40 Z M 26.4 31.63 L 31.53 31.63 L 31.53 26.09 L 26.4 26.09 L 26.4 1.12 L 16.79 1.12 L 1.12 25.88 L 1.12 31.63 L 19.96 31.63 L 19.96 38.88 L 26.4 38.88 L 26.4 31.63 Z M 20.07 26.24 L 7.19 26.24 L 7.19 26.06 L 19.91 6.22 L 20.07 6.22 L 20.07 26.24 Z M 18.95 9.79 L 9.11 25.13 L 18.95 25.13 L 18.95 9.79 Z"},"5":{"w":29.74,"d":"M 0.12 28.22 L 0.12 28.22 L 0 26.7 L 8.37 26.7 L 8.53 27.81 C 8.97 30.33 11.29 32.39 14.73 32.39 C 16.69 32.39 18.27 31.73 19.37 30.65 C 20.46 29.57 21.13 28.01 21.13 26.1 L 21.13 26.05 C 21.13 22.43 18.53 19.86 14.76 19.86 C 12.88 19.86 11.3 20.43 10.11 21.44 L 10.1 21.44 L 10.1 21.44 C 9.5 21.93 8.98 22.54 8.62 23.22 L 8.31 23.8 L 0.66 23.8 L 2.62 0 L 27.55 0 L 27.55 7.63 L 9.94 7.63 L 9.28 14.84 C 11.18 13.42 13.69 12.67 16.46 12.67 C 24.15 12.67 29.74 18.29 29.74 25.95 L 29.74 26 C 29.74 30.11 28.18 33.64 25.48 36.13 C 22.79 38.61 19.02 40 14.68 40 C 6.5 40 0.66 35.06 0.12 28.22 Z M 9.13 16.4 C 8.72 16.81 8.35 17.25 8.04 17.73 L 7.91 17.73 L 8.94 6.53 L 26.45 6.53 L 26.45 1.1 L 3.63 1.1 L 1.86 22.7 L 7.65 22.7 C 8.09 21.88 8.71 21.16 9.4 20.59 C 10.82 19.41 12.65 18.76 14.76 18.76 C 19.11 18.76 22.23 21.8 22.23 26.05 L 22.23 26.1 C 22.23 30.45 19.16 33.49 14.73 33.49 C 10.82 33.49 7.98 31.1 7.44 27.98 L 7.42 27.8 L 1.19 27.8 L 1.21 28.14 C 1.23 28.39 1.26 28.65 1.3 28.9 C 2.15 34.67 7.28 38.9 14.68 38.9 C 22.89 38.9 28.64 33.65 28.64 26 L 28.64 25.95 C 28.64 18.89 23.54 13.77 16.46 13.77 C 13.44 13.77 10.87 14.72 9.13 16.4 Z"},"6":{"w":30.6,"d":"M 30.05 10.3 L 30.33 11.87 L 21.84 11.87 L 21.45 10.97 L 21.44 10.95 C 20.65 8.89 18.82 7.51 15.96 7.51 C 13.44 7.51 11.69 8.68 10.48 10.67 C 9.54 12.2 8.94 14.23 8.64 16.56 C 10.74 14.49 13.83 13.18 17.53 13.18 C 25.18 13.18 30.6 18.74 30.6 26.2 L 30.6 26.25 C 30.6 34.3 24.25 40 15.86 40 C 11.55 40 7.55 38.49 4.63 35.21 C 1.72 31.94 0 27.04 0 20.44 L 0 20.39 C 0 14.2 1.43 9.11 4.19 5.54 C 6.98 1.94 11.04 0 16.01 0 C 23.2 0 28.75 4.18 30.04 10.29 L 30.05 10.3 Z M 8.48 18.4 C 10.29 15.95 13.47 14.26 17.53 14.26 C 24.57 14.26 29.52 19.33 29.52 26.2 L 29.52 26.25 C 29.52 33.62 23.74 38.92 15.86 38.92 C 7.77 38.92 1.08 33.27 1.08 20.44 L 1.08 20.39 C 1.08 8.3 6.68 1.08 16.01 1.08 C 22.44 1.08 27.32 4.61 28.78 9.71 C 28.86 9.97 28.93 10.24 28.98 10.51 L 29.03 10.79 L 22.55 10.79 L 22.45 10.56 C 21.48 8.05 19.23 6.43 15.96 6.43 C 10.35 6.43 7.86 11.54 7.42 18.02 C 7.39 18.33 7.38 18.65 7.37 18.97 C 7.36 19 7.36 19.03 7.36 19.06 C 7.34 19.39 7.34 19.73 7.34 20.08 L 7.34 20.14 L 7.47 20.14 C 7.63 19.75 7.83 19.38 8.05 19.02 L 8.07 19 C 8.19 18.79 8.33 18.59 8.48 18.4 Z M 9.54 26.35 C 9.54 29.79 12.26 32.49 15.76 32.49 C 19.27 32.49 22 29.8 22 26.48 L 22 26.42 C 22 22.89 19.44 20.38 15.83 20.38 C 12.19 20.38 9.54 22.9 9.54 26.32 L 9.54 26.35 Z M 15.76 33.57 C 11.67 33.57 8.46 30.4 8.46 26.35 L 8.46 26.32 C 8.46 22.24 11.65 19.3 15.83 19.3 C 20.01 19.3 23.08 22.27 23.08 26.42 L 23.08 26.48 C 23.08 30.43 19.84 33.57 15.76 33.57 Z"},"7":{"w":28.51,"d":"M 2.35 40 L 18.98 7.76 L 0 7.76 L 0 0 L 28.51 0 L 28.51 7.01 L 11.93 40 L 2.35 40 Z M 20.75 6.64 L 20.75 6.77 L 4.18 38.88 L 11.25 38.88 L 27.39 6.74 L 27.39 1.12 L 1.12 1.12 L 1.12 6.64 L 20.75 6.64 Z"}};
+const numeral = n => { const x = NUMS[n]; return `<svg class="numeral" width="${x.w}" height="40" viewBox="0 0 ${x.w} 40" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${x.d}"/></svg>`; };
+/* Ranked content card, from the carousel_content_card component: outlined rank number beside 92pt art, centered copy */
+const rankCards = (items, artist) => items.map(([t, art], i) => `<button class="rank${artist ? ' artist' : ''}"><span class="digit">${numeral(i + 1)}</span><span class="cc">${art}<b>${t}</b>${artist ? '<small>& similar artists</small>' : ''}</span></button>`).join('');
+
+
+
+const QS = new URLSearchParams(location.search);
+const SHOT = QS.get('shot') || '';
+const START = QS.get('play') || 'station';
+const ENTRY_NAME = 'Lite';
+
+/* ---------- Catalog: what can be searched and played ---------- */
+const SONGS = [
+  ['hate that i made you love me', 'Ariana Grande', 'img/nowplaying.jpg'],
+  ['Manchild', 'Sabrina Carpenter', 'img/art_sabrinacarpenter.jpg'],
+  ['Saturn', 'SZA', 'img/art_sza.jpg'],
+  ['Mystical Magical', 'Benson Boone', 'img/art_bensonboone.jpg'],
+  ['The Fate of Ophelia', 'Taylor Swift', 'img/art_taylorswift.jpg'],
+  ['Die With A Smile', 'Lady Gaga, Bruno Mars', 'img/art_brunomars.jpg'],
+  ['Mirrorball', 'Jonas Brothers', 'img/art_jonasbrothers.jpg']
+];
+const C = [
+  { id: 'z100', name: 'Z100', sub: "New York's #1 Hit Music Station", type: 'Live Station', art: 'img/z100.png', live: true },
+  { id: 'power', name: 'Power 105.1', sub: "New York's Hip Hop and R&B", type: 'Live Station', art: 'img/power.png', live: true },
+  { id: 'wbls', name: '107.5 WBLS', sub: '#1 For R&B in New York', type: 'Live Station', art: 'img/wbls.png', live: true },
+  { id: 'litefm', name: '106.7 Lite FM', sub: "New York's Best Variety", type: 'Live Station', art: 'img/st_litefm.png', live: true },
+  { id: 'ktu', name: '103.5 KTU', sub: 'The Beat of New York', type: 'Live Station', art: 'img/st_ktu.png', live: true },
+  { id: 'taylor', name: 'Taylor Swift Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/taylor.jpg', round: true, first: 4 },
+  { id: 'ariana', name: 'Ariana Grande Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_arianagrande.jpg', round: true, first: 0 },
+  { id: 'sabrina', name: 'Sabrina Carpenter Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_sabrinacarpenter.jpg', round: true, first: 1 },
+  { id: 'jonas', name: 'Jonas Brothers Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_jonasbrothers.jpg', round: true, first: 6 },
+  { id: 'bruno', name: 'Bruno Mars Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_brunomars.jpg', round: true, first: 5 },
+  { id: 'sza', name: 'SZA Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_sza.jpg', round: true, first: 2 },
+  { id: 'benson', name: 'Benson Boone Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_bensonboone.jpg', round: true, first: 3 },
+  { id: 'hitsnow', name: 'Hits Now', sub: 'Playlist by iHeartRadio', type: 'Playlist', art: 'img/pl2.jpg', first: 1 },
+  { id: 'newrel', name: 'Newly Released', sub: 'Playlist by iHeartRadio', type: 'Playlist', art: 'img/pl1.jpg', first: 3 },
+  { id: 'freshpicks', name: 'Fresh Picks', sub: 'Playlist by iHeartRadio', type: 'Playlist', art: 'img/pl5.jpg', first: 2 },
+  { id: 'toppop', name: 'Top 2026: Pop', sub: 'Playlist by iHeartRadio', type: 'Playlist', art: 'img/pl3.jpg', first: 4 },
+  { id: 'jingle', name: 'Jingle Ball Playlist', sub: 'Playlist by iHeartRadio', type: 'Playlist', art: 'img/pl4.jpg', first: 0 },
+  { id: 'sysk', name: 'Stuff You Should Know', sub: 'Podcast', type: 'Podcast', art: 'img/sysk.jpg', ep: 'How Snow Globes Work' },
+  { id: 'dateline', name: 'Dateline NBC', sub: 'Podcast', type: 'Podcast', art: 'img/pod1.jpg', ep: 'The Last Call' },
+  { id: 'bfc', name: 'The Breakfast Club', sub: 'Podcast', type: 'Podcast', art: 'img/pod2.jpg', ep: 'Morning show, full episode' },
+  { id: 'crime', name: 'Crime Junkie', sub: 'Podcast', type: 'Podcast', art: 'img/pod3.jpg', ep: 'MISSING: The Lost Hiker' },
+  { id: 'rogan', name: 'The Joe Rogan Experience', sub: 'Podcast', type: 'Podcast', art: 'img/pod4.jpg', ep: 'Episode 2412' },
+  { id: 'bongino', name: 'The Dan Bongino Show', sub: 'Podcast', type: 'Podcast', art: 'img/pod6.jpg', ep: 'Today\'s show' }
+];
+const byId = id => C.find(c => c.id === id);
+
+/* ---------- Playback state ---------- */
+let src = byId(START === 'artist' ? 'taylor' : START === 'playlist' ? 'hitsnow' : 'z100');
+let songIdx = src.first != null ? src.first : 0;
+let playing = true, pos = 49, dur = 197, thumbs = 0;
+const presets = new Set(['taylor', 'z100', 'power', 'wbls', 'sysk']);
+const isPod = () => src.type === 'Podcast';
+const track = () => isPod() ? [src.ep, src.name, src.art] : SONGS[songIdx % SONGS.length];
+
+/* ---------- Home ---------- */
+function controlHTML(state) {
+  if (DESIGN !== 'b') return '';
+  return `<div class="seg" data-ctrl data-state="${state}"><div class="track"><span class="pill"></span>
+    <button class="b-discover" data-go="discover" role="tab">Discover</button><button class="b-lite" data-go="lite" role="tab">${ENTRY_NAME}</button></div></div>`;
+}
+const emptyPresets = (n, size) => Array.from({ length: n }, () => `<button class="emptypreset s${size}" aria-label="Empty preset">${I.plus}</button>`).join('');
+const sec = (title, right, body) => `<section class="sec"><div class="sechead">${title}${right || ''}</div>${body}</section>`;
+const h2 = t => `<h2>${t}</h2>`;
+const editBtn = `<span class="ico" aria-hidden="true">${I.edit}</span>`;
+const chip = (t, ico, after) => `<button class="chip${ico ? ' loc' : ''}">${ico || ''}${t}${after || ''}</button>`;
+const tileImg = (id, cls) => { const c = byId(id); return `<button data-play="${id}" style="flex:none"><img class="${cls}${c.round ? ' round' : ''}" src="${c.art}" alt="${c.name}"></button>`; };
+const dialIds = ['litefm', 'z100', 'ktu', 'power', 'wbls'];
+
+document.getElementById('discoverCol').innerHTML = [
+  controlHTML('discover'),
+  `<img class="banner" src="img/banner.png?v=2" alt="iHeartRewind 2026, your year in review">`,
+  sec(`<span class="ico">${I.preset}</span>${h2('Presets')}`, editBtn,
+    `<div class="row">${['taylor', 'z100', 'power', 'wbls', 'sysk'].map(id => tileImg(id, 't56')).join('')}${emptyPresets(5, 56)}</div>`),
+  `<img class="ad" src="img/study/ad_placeholder.png" alt="Advertisement">`,
+  sec(h2('Live Radio Dial'), `${chip('New York, NY', I.location)}${chip('All Genres', '', I.chevron)}`,
+    `<div class="row">${dialIds.map(id => { const c = byId(id); return `<button class="dial" data-play="${id}"><b>${c.name}</b><span>${c.sub}</span><span class="play">${I.play}</span></button>`; }).join('')}</div>
+     <button class="wide">${I.scan}Scan Stations</button>`),
+  sec(h2('Recently Played'), editBtn, `<div class="row">${['taylor', 'z100', 'sabrina', 'jonas', 'wbls', 'sysk', 'power'].map(id => tileImg(id, 't66')).join('')}</div>`),
+  sec(h2('Your Library'), '', `<div class="pills"><button>Stations</button><button>Podcasts</button><button>Playlists</button></div>`),
+  sec(h2('Top Podcasts'), chip('All Categories', '', I.chevron), `<div class="row">${rankCards(podcasts)}</div>`),
+  sec(h2('Top Playlists'), chip('All Genres', '', I.chevron), `<div class="row">${rankCards(playlists)}</div>`),
+  sec(h2('Top Artist Radio'), chip('All Genres', '', I.chevron), `<div class="row">${rankCards(artists, true)}</div>`)
+].join('');
+
+/* ---------- Lite screen (same in both designs) ---------- */
+const tileSets = {
+  presets: () => [...presets],
+  recent: () => ['taylor', 'z100', 'jonas', 'sysk', 'wbls'],
+  local: () => ['litefm', 'z100', 'ktu', 'power', 'wbls']
+};
+let liteTab = 'presets';
+const tiles = key => tileSets[key]().map(id => { const c = byId(id); return `<button class="tile108${c.id === src.id ? ' now' : ''}" data-play="${id}"><img class="${c.round ? 'round' : ''}" src="${c.art}" alt=""><b>${c.name}</b></button>`; }).join('') + (key === 'presets' ? emptyPresets(Math.max(0, 9 - presets.size), 108) : '');
+const playerCore = () => {
+  const [t, a, art] = track();
+  return `<img class="art" data-art src="${art}" alt="">
+    <div class="meta"><div><h3 data-title>${t}</h3><p data-artist>${a}</p></div>
+      <button class="thumb${thumbs < 0 ? ' on' : ''}" data-thumb="-1" aria-label="Thumb down">${I.thumbDown}</button><button class="thumb${thumbs > 0 ? ' on' : ''}" data-thumb="1" aria-label="Thumb up">${I.thumbUp}</button></div>
+    <div class="scrub"><span data-tnow>00:49</span><span class="bar"><i data-bar></i></span><span data-tdur>${src.live ? '<span class="livepill">LIVE</span>' : fmt(dur)}</span></div>
+    <div class="ctrls"><button aria-label="Save" data-preset>${I.savePlaylist}</button><button class="big" data-pp aria-label="Pause"></button><button aria-label="Skip" data-skip ${src.live ? 'disabled' : ''}>${I.skip}</button></div>`;
+};
+const liteHTML = withCtrl => `
+  <div class="sheet">${withCtrl ? controlHTML('lite') : ''}${playerCore()}</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="${liteTab === 'presets'}" data-tab="presets">Presets</button>
+    <button role="tab" aria-selected="${liteTab === 'recent'}" data-tab="recent">Recently Played</button>
+    <button role="tab" aria-selected="${liteTab === 'local'}" data-tab="local">Local Radio</button>
+  </div>
+  <div class="row" data-tiles style="margin:8px 0 24px;padding:4px 16px 8px">${tiles(liteTab)}</div>`;
+
+/* ---------- Now Playing (Design B, today's full player) ---------- */
+const npHTML = () => `${playerCore()}<div class="extras"><span>Lyrics</span><span>Sleep timer</span></div>`;
+
+/* ---------- Search ---------- */
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+function renderSearch() {
+  const q = document.getElementById('q').value;
+  document.getElementById('qClear').hidden = !q;
+  const box = document.getElementById('results');
+  if (!q.trim()) {
+    const cols = ['#c6002b', '#3f4447', '#0054b7', '#6b3fa0', '#0a7f62', '#b45309'];
+    box.innerHTML = `<h4>Browse</h4><div class="cats">${['Live Radio', 'Podcasts', 'Artist Radio', 'Playlists', 'Pop', 'Hip Hop and R&B'].map((t, i) => `<button style="background:${cols[i]}">${t}</button>`).join('')}</div>`;
+    return;
+  }
+  const n = norm(q);
+  const hits = C.filter(c => norm(c.name).includes(n) || norm(c.sub).includes(n) || n.length > 2 && norm(c.name.replace(/ radio$/i, '')).startsWith(n.slice(0, 4)));
+  if (!hits.length) { box.innerHTML = `<p class="empty">No results for "${q.replace(/</g, '&lt;')}"</p>`; return; }
+  const groups = ['Live Station', 'Artist Radio', 'Podcast', 'Playlist'];
+  const heads = { 'Live Station': 'Live Stations', 'Artist Radio': 'Artists', 'Podcast': 'Podcasts', 'Playlist': 'Playlists' };
+  box.innerHTML = `<h4>Top Result</h4>${resRow(hits[0])}` + groups.map(g => { const r = hits.slice(1).filter(c => c.type === g); return r.length ? `<h4>${heads[g]}</h4>${r.map(resRow).join('')}` : ''; }).join('');
+}
+const resRow = c => `<button class="res" data-play="${c.id}"><img class="${c.round ? 'round' : ''}" src="${c.art}" alt=""><div><b>${c.name}</b><span>${c.id === src.id ? '<span class="playing">Now playing</span>' : c.type === 'Live Station' ? 'Live Station · ' + c.sub : c.sub}</span></div></button>`;
+
+/* ---------- Rendering shared player bits ---------- */
+const device = document.getElementById('device');
+const liteSheet = document.getElementById('liteSheet'), nowPlaying = document.getElementById('nowPlaying');
+function renderAll() {
+  const [t, a, art] = track();
+  document.getElementById('miniArt').src = isPod() ? src.art : art;
+  const l1 = document.getElementById('miniL1'), l2 = document.getElementById('miniL2'), l3 = document.getElementById('miniL3');
+  l1.textContent = src.name; l2.textContent = t; l3.textContent = isPod() ? src.type : a;
+  document.getElementById('liteCol').innerHTML = liteHTML(true);
+  document.getElementById('liteSheetBody').innerHTML = liteHTML(false);
+  document.getElementById('npBody').innerHTML = npHTML();
+  document.getElementById('npStation').textContent = src.name;
+  document.getElementById('npSub').textContent = src.live ? src.sub : src.type;
+  if (!document.getElementById('searchView').hidden) renderSearch();
+  renderPP(); renderPos();
+}
+const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+function renderPP() { document.querySelectorAll('[data-pp]').forEach(b => { b.innerHTML = playing ? I.pause : I.playArrow; b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }); }
+function renderPos() {
+  const pct = (pos / dur * 100).toFixed(2) + '%';
+  document.querySelectorAll('[data-tnow]').forEach(e => e.textContent = fmt(pos));
+  document.querySelectorAll('[data-bar]').forEach(e => e.style.width = pct);
+  document.querySelector('.mini .prog').style.width = pct;
+}
+let toastT;
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+
+/* ---------- Navigation ---------- */
+let view = 'discover', tab = 'home';
+const views = { discover: document.getElementById('v-discover'), lite: document.getElementById('v-lite') };
+function go(next) {
+  if (next === view) return;
+  const prev = view; view = next;
+  const target = views[next], ctrl = target.querySelector('[data-ctrl]');
+  if (ctrl) { ctrl.classList.add('noanim'); ctrl.dataset.state = prev; }
+  views[prev].hidden = true; target.hidden = false; device.dataset.view = next;
+  if (ctrl) { void ctrl.offsetWidth; ctrl.classList.remove('noanim'); requestAnimationFrame(() => { ctrl.dataset.state = next; }); }
+}
+function setTab(next) {
+  if (next !== 'home' && next !== 'search') { toast('Not available in this prototype'); return; }
+  tab = next; device.dataset.section = next;
+  document.querySelectorAll('[data-nav]').forEach(d => d.classList.toggle('on', d.dataset.nav === next));
+  document.getElementById('homeViews').hidden = next !== 'home';
+  document.getElementById('homeNav').hidden = next !== 'home';
+  document.getElementById('searchView').hidden = next !== 'search';
+  document.getElementById('searchNav').hidden = next !== 'search';
+  if (next === 'search') renderSearch();
+}
+function openOverlay(el, instant) { if (instant) el.classList.add('instant'); el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); if (instant) requestAnimationFrame(() => el.classList.remove('instant')); }
+function closeOverlays() { [liteSheet, nowPlaying].forEach(el => { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }); }
+function play(id) {
+  const c = byId(id); if (!c) return;
+  if (c.id !== src.id) { src = c; songIdx = c.first != null ? c.first : 0; pos = 0; dur = isPod() ? 3120 : 197; thumbs = 0; }
+  playing = true; renderAll();
+}
+
+document.getElementById('mini').addEventListener('click', e => {
+  if (e.target.closest('[data-pp], [data-preset]')) return;
+  openOverlay(DESIGN === 'a' ? liteSheet : nowPlaying);
+});
+document.addEventListener('click', e => {
+  const t = e.target;
+  const g = t.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  const nav = t.closest('[data-nav]'); if (nav) { closeOverlays(); setTab(nav.dataset.nav); return; }
+  if (t.closest('[data-close]')) { closeOverlays(); return; }
+  const tb = t.closest('[data-tab]'); if (tb) { liteTab = tb.dataset.tab; renderAll(); return; }
+  const th = t.closest('[data-thumb]');
+  if (th) { const v = +th.dataset.thumb; thumbs = thumbs === v ? 0 : v; renderAll(); if (thumbs > 0) toast('Thanks! We\'ll play more like this'); else if (thumbs < 0) toast('Got it. We won\'t play this again'); return; }
+  if (t.closest('[data-skip]')) { if (src.live) return; songIdx++; pos = 0; thumbs = 0; renderAll(); return; }
+  const pr = t.closest('[data-preset]'); if (pr) { if (presets.has(src.id)) { presets.delete(src.id); toast('Removed from presets'); } else { presets.add(src.id); toast('Saved to presets'); } renderAll(); return; }
+  if (t.closest('[data-pp]')) { playing = !playing; renderPP(); return; }
+  const p = t.closest('[data-play]'); if (p) { play(p.dataset.play); return; }
+});
+const qi = document.getElementById('q');
+qi.addEventListener('input', renderSearch);
+qi.addEventListener('keydown', e => { if (e.key === 'Enter') qi.blur(); });
+document.getElementById('qClear').addEventListener('click', e => { e.preventDefault(); qi.value = ''; renderSearch(); qi.focus(); });
+
+renderAll();
+setInterval(() => { if (playing) { pos = pos >= dur ? 0 : pos + 1; if (pos === 0 && !src.live && !isPod()) { songIdx++; thumbs = 0; renderAll(); } else renderPos(); } }, 1000);
+
+/* Screenshot modes used to make the study images */
+if (SHOT) {
+  document.body.classList.add('shot');
+  playing = false; renderPP();
+  if (SHOT === 'lite') { DESIGN === 'b' ? go('lite') : openOverlay(liteSheet, true); }
+  if (SHOT === 'np') openOverlay(nowPlaying, true);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/*__BASE_CSS__*/
+
+/* ---------- Study prototype additions ---------- */
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--page); }
+.tabbar div { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mini { cursor: pointer; }
+.device[data-view="lite"][data-section="home"] .mini { display: none; }
+.device:not([data-view="lite"]) .mini, .device[data-section="search"] .mini { display: flex; }
+.mini .txt b.dim { font-weight: 400; color: var(--ink-2); }
+
+/* Search */
+.stitle { height: 44px; display: flex; align-items: center; padding: 0 16px; font-size: 24px; font-weight: 700; }
+.sbox { margin: 8px 16px 12px; height: 40px; border-radius: 10px; background: var(--track); display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--ink-2); }
+.sbox input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
+.sbox .clear { width: 22px; height: 22px; border-radius: 50%; background: var(--edge); color: #fff; display: grid; place-items: center; font-size: 14px; line-height: 1; }
+.sresults { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 24px; scrollbar-width: none; }
+.sresults::-webkit-scrollbar { display: none; }
+.sresults h4 { margin: 16px 0 8px; font-size: 18px; font-weight: 600; color: var(--section-title); }
+.res { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 0; text-align: left; }
+.res img { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; background: var(--sheet); box-shadow: var(--shadow); flex: none; }
+.res img.round { border-radius: 50%; }
+.res div { flex: 1; min-width: 0; }
+.res b { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res span { display: block; font-size: 13px; color: var(--desc); margin-top: 2px; }
+.res .playing { color: var(--accent); font-size: 12px; font-weight: 600; }
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cats button { height: 64px; border-radius: 8px; color: #fff; font-weight: 700; font-size: 15px; text-align: left; padding: 10px 12px; display: flex; align-items: flex-end; }
+.empty { color: var(--ink-2); font-size: 15px; padding: 24px 0; text-align: center; }
+
+/* Full screen players: Lite sheet (Design A) and Now Playing (Design B) */
+.overlay { position: absolute; inset: 0; z-index: 10; background: var(--sheet); display: flex; flex-direction: column; transform: translateY(100%); transition: transform .32s cubic-bezier(.3,.7,.2,1); visibility: hidden; }
+.overlay.open { transform: none; visibility: visible; }
+.overlay.instant { transition: none; }
+.ohead { flex: none; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.ohead .t { flex: 1; text-align: center; min-width: 0; }
+.ohead .t b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ohead .t span { display: block; font-size: 12px; color: var(--desc); }
+.ohead button { width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink); }
+.obody { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.obody::-webkit-scrollbar { display: none; }
+#liteSheet .obody { background: var(--page); }
+#liteSheet .sheet { padding-top: 4px; }
+.nptabs { display: flex; justify-content: center; gap: 24px; padding: 4px 16px 0; }
+.nptabs span { font-size: 15px; font-weight: 600; padding: 8px 2px 10px; color: var(--ink-2); position: relative; }
+.nptabs span.on { color: var(--ink); }
+.nptabs span.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: var(--accent); border-radius: 2px; }
+.np { display: flex; flex-direction: column; gap: 18px; padding: 12px 24px 24px; }
+.np .art { width: 100%; max-width: 360px; }
+.np .meta h3 { font-size: 22px; }
+.np .ctrls { gap: 36px; }
+.np .extras { display: flex; justify-content: center; gap: 12px; }
+.np .extras span { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--edge-40); display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.ctrls button:disabled { opacity: .3; cursor: default; }
+.livepill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
+.livepill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+/* Toast */
+.toast { position: absolute; left: 50%; bottom: 150px; transform: translate(-50%, 12px); opacity: 0; z-index: 30; background: var(--ink); color: var(--page); font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 999px; white-space: nowrap; transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 480px) { .overlay { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } }
+/* Screenshot modes for the study images (?shot=...) */
+.shot .label { display: none; }
+</style>
+
+<div class="stage">
+  <div class="label"><b>__NAME__</b><span>__HINT__</span></div>
+  <div class="device" id="device" data-view="discover" data-section="home">
+    <div class="top">
+      <div class="status">
+        <span>9:41</span>
+        <svg width="72" height="12" viewBox="0 0 72 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3.2a9.6 9.6 0 0 1 12.8 0l-1.3 1.4a7.7 7.7 0 0 0-10.2 0zM32.4 5.9a6 6 0 0 1 8 0l-1.3 1.4a4.1 4.1 0 0 0-5.4 0zM34.8 8.6a2.4 2.4 0 0 1 3.2 0L36.4 10.4z"/><rect x="47" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="49" y="2.5" width="18" height="7" rx="1.5"/><path d="M70.5 4v4a2 2 0 0 0 0-4z" fill-opacity=".4"/></g></svg>
+      </div>
+      <div class="nav" id="homeNav">
+        <svg class="logo" style="color: var(--logo)" fill="currentColor" width="112" height="24" viewBox="14 10 112 24" aria-label="iHeart"><g id="logo"></g></svg>
+        <span class="spacer"></span>
+        <span class="iconbtn" data-icon="bell" aria-label="Notifications"></span>
+        <span class="iconbtn" data-icon="settings" aria-label="Settings"></span>
+      </div>
+      <div class="stitle" id="searchNav" hidden>Search</div>
+    </div>
+
+    <div class="views" id="homeViews">
+      <div class="view" id="v-discover"><div class="col" id="discoverCol"></div></div>
+      <div class="view" id="v-lite" hidden><div id="liteCol"></div></div>
+    </div>
+    <div class="views" id="searchView" hidden style="display:flex;flex-direction:column">
+      <label class="sbox"><span data-icon="search"></span><input id="q" type="text" placeholder="Stations, artists, podcasts, playlists" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="clear" id="qClear" aria-label="Clear" hidden>&times;</button></label>
+      <div class="sresults" id="results"></div>
+    </div>
+
+    <div class="bottom">
+      <div class="mini" id="mini" role="button" aria-label="Open player">
+        <img id="miniArt" src="img/nowplaying.jpg" alt="">
+        <div class="txt"><span id="miniL1"></span><b id="miniL2"></b><span id="miniL3"></span></div>
+        <button class="iconbtn" data-icon="grid" data-preset style="width:40px;height:40px" aria-label="Save to presets"></button>
+        <button class="pp" data-pp aria-label="Pause"></button>
+        <i class="prog"></i>
+      </div>
+      <div class="tabbar">
+        <div class="on" data-nav="home"><span data-icon="home"></span>Home</div>
+        <div data-nav="search"><span data-icon="search"></span>Search</div>
+        <div data-nav="radio"><span data-icon="radio"></span>Radio</div>
+        <div data-nav="podcasts"><span data-icon="podcasts"></span>Podcasts</div>
+        <div data-nav="playlists"><span data-icon="playlists"></span>Playlists</div>
+      </div>
+      <div class="homebar"><i></i></div>
+    </div>
+
+    <!-- Design A: Lite opens over everything from the mini player -->
+    <div class="overlay" id="liteSheet" aria-hidden="true">
+      <div class="status"><span>9:41</span><span></span></div>
+      <div class="ohead"><button data-close aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="t"></span><button aria-label="More"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+      <div class="obody" id="liteSheetBody"></div>
+    </div>
+
+    <!-- Design B: the mini player opens today's Now Playing screen -->
+    <div class="overlay" id="nowPlaying" aria-hidden="true">
+      <div class="status"><span>9:41</span><span></span></div>
+      <div class="ohead"><button data-close aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="t"><b id="npStation"></b><span id="npSub"></span></span><button aria-label="Share"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
+      <div class="nptabs" id="npTabs"><span class="on">Now Playing</span><span>Station</span><span>Lyrics</span></div>
+      <div class="obody"><div class="np" id="npBody"></div></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+const DESIGN = "__DESIGN__"; // a = mini player opens Lite, b = Discover | Lite on Home
+//__BASE_JS__
+
+const QS = new URLSearchParams(location.search);
+const SHOT = QS.get('shot') || '';
+const START = QS.get('play') || 'station';
+const ENTRY_NAME = 'Lite';
+
+/* ---------- Catalog: what can be searched and played ---------- */
+const SONGS = [
+  ['hate that i made you love me', 'Ariana Grande', 'img/nowplaying.jpg'],
+  ['Manchild', 'Sabrina Carpenter', 'img/art_sabrinacarpenter.jpg'],
+  ['Saturn', 'SZA', 'img/art_sza.jpg'],
+  ['Mystical Magical', 'Benson Boone', 'img/art_bensonboone.jpg'],
+  ['The Fate of Ophelia', 'Taylor Swift', 'img/art_taylorswift.jpg'],
+  ['Die With A Smile', 'Lady Gaga, Bruno Mars', 'img/art_brunomars.jpg'],
+  ['Mirrorball', 'Jonas Brothers', 'img/art_jonasbrothers.jpg']
+];
+const C = [
+  { id: 'z100', name: 'Z100', sub: "New York's #1 Hit Music Station", type: 'Live Station', art: 'img/z100.png', live: true },
+  { id: 'power', name: 'Power 105.1', sub: "New York's Hip Hop and R&B", type: 'Live Station', art: 'img/power.png', live: true },
+  { id: 'wbls', name: '107.5 WBLS', sub: '#1 For R&B in New York', type: 'Live Station', art: 'img/wbls.png', live: true },
+  { id: 'litefm', name: '106.7 Lite FM', sub: "New York's Best Variety", type: 'Live Station', art: 'img/st_litefm.png', live: true },
+  { id: 'ktu', name: '103.5 KTU', sub: 'The Beat of New York', type: 'Live Station', art: 'img/st_ktu.png', live: true },
+  { id: 'taylor', name: 'Taylor Swift Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/taylor.jpg', round: true, first: 4 },
+  { id: 'ariana', name: 'Ariana Grande Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_arianagrande.jpg', round: true, first: 0 },
+  { id: 'sabrina', name: 'Sabrina Carpenter Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_sabrinacarpenter.jpg', round: true, first: 1 },
+  { id: 'jonas', name: 'Jonas Brothers Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_jonasbrothers.jpg', round: true, first: 6 },
+  { id: 'bruno', name: 'Bruno Mars Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_brunomars.jpg', round: true, first: 5 },
+  { id: 'sza', name: 'SZA Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_sza.jpg', round: true, first: 2 },
+  { id: 'benson', name: 'Benson Boone Radio', sub: 'Artist Radio', type: 'Artist Radio', art: 'img/art_bensonboone.jpg', round: true, first: 3 },
+  { id: 'hitsnow', name: 'Hits Now', sub: 'Playlist by iHeartRadio', type: 'Playlist', art: 'img/pl2.jpg', first: 1 },
+  { id: 'newrel', name: 'Newly Released', sub: 'Playlist by iHeartRadio', type: 'Playlist', art: 'img/pl1.jpg', first: 3 },
+  { id: 'freshpicks', name: 'Fresh Picks', sub: 'Playlist by iHeartRadio', type: 'Playlist', art: 'img/pl5.jpg', first: 2 },
+  { id: 'toppop', name: 'Top 2026: Pop', sub: 'Playlist by iHeartRadio', type: 'Playlist', art: 'img/pl3.jpg', first: 4 },
+  { id: 'jingle', name: 'Jingle Ball Playlist', sub: 'Playlist by iHeartRadio', type: 'Playlist', art: 'img/pl4.jpg', first: 0 },
+  { id: 'sysk', name: 'Stuff You Should Know', sub: 'Podcast', type: 'Podcast', art: 'img/sysk.jpg', ep: 'How Snow Globes Work' },
+  { id: 'dateline', name: 'Dateline NBC', sub: 'Podcast', type: 'Podcast', art: 'img/pod1.jpg', ep: 'The Last Call' },
+  { id: 'bfc', name: 'The Breakfast Club', sub: 'Podcast', type: 'Podcast', art: 'img/pod2.jpg', ep: 'Morning show, full episode' },
+  { id: 'crime', name: 'Crime Junkie', sub: 'Podcast', type: 'Podcast', art: 'img/pod3.jpg', ep: 'MISSING: The Lost Hiker' },
+  { id: 'rogan', name: 'The Joe Rogan Experience', sub: 'Podcast', type: 'Podcast', art: 'img/pod4.jpg', ep: 'Episode 2412' },
+  { id: 'bongino', name: 'The Dan Bongino Show', sub: 'Podcast', type: 'Podcast', art: 'img/pod6.jpg', ep: 'Today\'s show' }
+];
+const byId = id => C.find(c => c.id === id);
+
+/* ---------- Playback state ---------- */
+let src = byId(START === 'artist' ? 'taylor' : START === 'playlist' ? 'hitsnow' : 'z100');
+let songIdx = src.first != null ? src.first : 0;
+let playing = true, pos = 49, dur = 197, thumbs = 0;
+const presets = new Set(['taylor', 'z100', 'power', 'wbls', 'sysk']);
+const isPod = () => src.type === 'Podcast';
+const track = () => isPod() ? [src.ep, src.name, src.art] : SONGS[songIdx % SONGS.length];
+
+/* ---------- Home ---------- */
+function controlHTML(state) {
+  if (DESIGN !== 'b') return '';
+  return `<div class="seg" data-ctrl data-state="${state}"><div class="track"><span class="pill"></span>
+    <button class="b-discover" data-go="discover" role="tab">Discover</button><button class="b-lite" data-go="lite" role="tab">${ENTRY_NAME}</button></div></div>`;
+}
+const emptyPresets = (n, size) => Array.from({ length: n }, () => `<button class="emptypreset s${size}" aria-label="Empty preset">${I.plus}</button>`).join('');
+const sec = (title, right, body) => `<section class="sec"><div class="sechead">${title}${right || ''}</div>${body}</section>`;
+const h2 = t => `<h2>${t}</h2>`;
+const editBtn = `<span class="ico" aria-hidden="true">${I.edit}</span>`;
+const chip = (t, ico, after) => `<button class="chip${ico ? ' loc' : ''}">${ico || ''}${t}${after || ''}</button>`;
+const tileImg = (id, cls) => { const c = byId(id); return `<button data-play="${id}" style="flex:none"><img class="${cls}${c.round ? ' round' : ''}" src="${c.art}" alt="${c.name}"></button>`; };
+const dialIds = ['litefm', 'z100', 'ktu', 'power', 'wbls'];
+
+document.getElementById('discoverCol').innerHTML = [
+  controlHTML('discover'),
+  `<img class="banner" src="img/banner.png?v=2" alt="iHeartRewind 2026, your year in review">`,
+  sec(`<span class="ico">${I.preset}</span>${h2('Presets')}`, editBtn,
+    `<div class="row">${['taylor', 'z100', 'power', 'wbls', 'sysk'].map(id => tileImg(id, 't56')).join('')}${emptyPresets(5, 56)}</div>`),
+  `<img class="ad" src="img/study/ad_placeholder.png" alt="Advertisement">`,
+  sec(h2('Live Radio Dial'), `${chip('New York, NY', I.location)}${chip('All Genres', '', I.chevron)}`,
+    `<div class="row">${dialIds.map(id => { const c = byId(id); return `<button class="dial" data-play="${id}"><b>${c.name}</b><span>${c.sub}</span><span class="play">${I.play}</span></button>`; }).join('')}</div>
+     <button class="wide">${I.scan}Scan Stations</button>`),
+  sec(h2('Recently Played'), editBtn, `<div class="row">${['taylor', 'z100', 'sabrina', 'jonas', 'wbls', 'sysk', 'power'].map(id => tileImg(id, 't66')).join('')}</div>`),
+  sec(h2('Your Library'), '', `<div class="pills"><button>Stations</button><button>Podcasts</button><button>Playlists</button></div>`),
+  sec(h2('Top Podcasts'), chip('All Categories', '', I.chevron), `<div class="row">${rankCards(podcasts)}</div>`),
+  sec(h2('Top Playlists'), chip('All Genres', '', I.chevron), `<div class="row">${rankCards(playlists)}</div>`),
+  sec(h2('Top Artist Radio'), chip('All Genres', '', I.chevron), `<div class="row">${rankCards(artists, true)}</div>`)
+].join('');
+
+/* ---------- Lite screen (same in both designs) ---------- */
+const tileSets = {
+  presets: () => [...presets],
+  recent: () => ['taylor', 'z100', 'jonas', 'sysk', 'wbls'],
+  local: () => ['litefm', 'z100', 'ktu', 'power', 'wbls']
+};
+let liteTab = 'presets';
+const tiles = key => tileSets[key]().map(id => { const c = byId(id); return `<button class="tile108${c.id === src.id ? ' now' : ''}" data-play="${id}"><img class="${c.round ? 'round' : ''}" src="${c.art}" alt=""><b>${c.name}</b></button>`; }).join('') + (key === 'presets' ? emptyPresets(Math.max(0, 9 - presets.size), 108) : '');
+const playerCore = () => {
+  const [t, a, art] = track();
+  return `<img class="art" data-art src="${art}" alt="">
+    <div class="meta"><div><h3 data-title>${t}</h3><p data-artist>${a}</p></div>
+      <button class="thumb${thumbs < 0 ? ' on' : ''}" data-thumb="-1" aria-label="Thumb down">${I.thumbDown}</button><button class="thumb${thumbs > 0 ? ' on' : ''}" data-thumb="1" aria-label="Thumb up">${I.thumbUp}</button></div>
+    <div class="scrub"><span data-tnow>00:49</span><span class="bar"><i data-bar></i></span><span data-tdur>${src.live ? '<span class="livepill">LIVE</span>' : fmt(dur)}</span></div>
+    <div class="ctrls"><button aria-label="Save" data-preset>${I.savePlaylist}</button><button class="big" data-pp aria-label="Pause"></button><button aria-label="Skip" data-skip ${src.live ? 'disabled' : ''}>${I.skip}</button></div>`;
+};
+const liteHTML = withCtrl => `
+  <div class="sheet">${withCtrl ? controlHTML('lite') : ''}${playerCore()}</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="${liteTab === 'presets'}" data-tab="presets">Presets</button>
+    <button role="tab" aria-selected="${liteTab === 'recent'}" data-tab="recent">Recently Played</button>
+    <button role="tab" aria-selected="${liteTab === 'local'}" data-tab="local">Local Radio</button>
+  </div>
+  <div class="row" data-tiles style="margin:8px 0 24px;padding:4px 16px 8px">${tiles(liteTab)}</div>`;
+
+/* ---------- Now Playing (Design B, today's full player) ---------- */
+const npHTML = () => `${playerCore()}<div class="extras"><span>Lyrics</span><span>Sleep timer</span></div>`;
+
+/* ---------- Search ---------- */
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+function renderSearch() {
+  const q = document.getElementById('q').value;
+  document.getElementById('qClear').hidden = !q;
+  const box = document.getElementById('results');
+  if (!q.trim()) {
+    const cols = ['#c6002b', '#3f4447', '#0054b7', '#6b3fa0', '#0a7f62', '#b45309'];
+    box.innerHTML = `<h4>Browse</h4><div class="cats">${['Live Radio', 'Podcasts', 'Artist Radio', 'Playlists', 'Pop', 'Hip Hop and R&B'].map((t, i) => `<button style="background:${cols[i]}">${t}</button>`).join('')}</div>`;
+    return;
+  }
+  const n = norm(q);
+  const hits = C.filter(c => norm(c.name).includes(n) || norm(c.sub).includes(n) || n.length > 2 && norm(c.name.replace(/ radio$/i, '')).startsWith(n.slice(0, 4)));
+  if (!hits.length) { box.innerHTML = `<p class="empty">No results for "${q.replace(/</g, '&lt;')}"</p>`; return; }
+  const groups = ['Live Station', 'Artist Radio', 'Podcast', 'Playlist'];
+  const heads = { 'Live Station': 'Live Stations', 'Artist Radio': 'Artists', 'Podcast': 'Podcasts', 'Playlist': 'Playlists' };
+  box.innerHTML = `<h4>Top Result</h4>${resRow(hits[0])}` + groups.map(g => { const r = hits.slice(1).filter(c => c.type === g); return r.length ? `<h4>${heads[g]}</h4>${r.map(resRow).join('')}` : ''; }).join('');
+}
+const resRow = c => `<button class="res" data-play="${c.id}"><img class="${c.round ? 'round' : ''}" src="${c.art}" alt=""><div><b>${c.name}</b><span>${c.id === src.id ? '<span class="playing">Now playing</span>' : c.type === 'Live Station' ? 'Live Station · ' + c.sub : c.sub}</span></div></button>`;
+
+/* ---------- Rendering shared player bits ---------- */
+const device = document.getElementById('device');
+const liteSheet = document.getElementById('liteSheet'), nowPlaying = document.getElementById('nowPlaying');
+function renderAll() {
+  const [t, a, art] = track();
+  document.getElementById('miniArt').src = isPod() ? src.art : art;
+  const l1 = document.getElementById('miniL1'), l2 = document.getElementById('miniL2'), l3 = document.getElementById('miniL3');
+  l1.textContent = src.name; l2.textContent = t; l3.textContent = isPod() ? src.type : a;
+  document.getElementById('liteCol').innerHTML = liteHTML(true);
+  document.getElementById('liteSheetBody').innerHTML = liteHTML(false);
+  document.getElementById('npBody').innerHTML = npHTML();
+  document.getElementById('npStation').textContent = src.name;
+  document.getElementById('npSub').textContent = src.live ? src.sub : src.type;
+  if (!document.getElementById('searchView').hidden) renderSearch();
+  renderPP(); renderPos();
+}
+const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+function renderPP() { document.querySelectorAll('[data-pp]').forEach(b => { b.innerHTML = playing ? I.pause : I.playArrow; b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }); }
+function renderPos() {
+  const pct = (pos / dur * 100).toFixed(2) + '%';
+  document.querySelectorAll('[data-tnow]').forEach(e => e.textContent = fmt(pos));
+  document.querySelectorAll('[data-bar]').forEach(e => e.style.width = pct);
+  document.querySelector('.mini .prog').style.width = pct;
+}
+let toastT;
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+
+/* ---------- Navigation ---------- */
+let view = 'discover', tab = 'home';
+const views = { discover: document.getElementById('v-discover'), lite: document.getElementById('v-lite') };
+function go(next) {
+  if (next === view) return;
+  const prev = view; view = next;
+  const target = views[next], ctrl = target.querySelector('[data-ctrl]');
+  if (ctrl) { ctrl.classList.add('noanim'); ctrl.dataset.state = prev; }
+  views[prev].hidden = true; target.hidden = false; device.dataset.view = next;
+  if (ctrl) { void ctrl.offsetWidth; ctrl.classList.remove('noanim'); requestAnimationFrame(() => { ctrl.dataset.state = next; }); }
+}
+function setTab(next) {
+  if (next !== 'home' && next !== 'search') { toast('Not available in this prototype'); return; }
+  tab = next; device.dataset.section = next;
+  document.querySelectorAll('[data-nav]').forEach(d => d.classList.toggle('on', d.dataset.nav === next));
+  document.getElementById('homeViews').hidden = next !== 'home';
+  document.getElementById('homeNav').hidden = next !== 'home';
+  document.getElementById('searchView').hidden = next !== 'search';
+  document.getElementById('searchNav').hidden = next !== 'search';
+  if (next === 'search') renderSearch();
+}
+function openOverlay(el, instant) { if (instant) el.classList.add('instant'); el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); if (instant) requestAnimationFrame(() => el.classList.remove('instant')); }
+function closeOverlays() { [liteSheet, nowPlaying].forEach(el => { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }); }
+function play(id) {
+  const c = byId(id); if (!c) return;
+  if (c.id !== src.id) { src = c; songIdx = c.first != null ? c.first : 0; pos = 0; dur = isPod() ? 3120 : 197; thumbs = 0; }
+  playing = true; renderAll();
+}
+
+document.getElementById('mini').addEventListener('click', e => {
+  if (e.target.closest('[data-pp], [data-preset]')) return;
+  openOverlay(DESIGN === 'a' ? liteSheet : nowPlaying);
+});
+document.addEventListener('click', e => {
+  const t = e.target;
+  const g = t.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  const nav = t.closest('[data-nav]'); if (nav) { closeOverlays(); setTab(nav.dataset.nav); return; }
+  if (t.closest('[data-close]')) { closeOverlays(); return; }
+  const tb = t.closest('[data-tab]'); if (tb) { liteTab = tb.dataset.tab; renderAll(); return; }
+  const th = t.closest('[data-thumb]');
+  if (th) { const v = +th.dataset.thumb; thumbs = thumbs === v ? 0 : v; renderAll(); if (thumbs > 0) toast('Thanks! We\'ll play more like this'); else if (thumbs < 0) toast('Got it. We won\'t play this again'); return; }
+  if (t.closest('[data-skip]')) { if (src.live) return; songIdx++; pos = 0; thumbs = 0; renderAll(); return; }
+  const pr = t.closest('[data-preset]'); if (pr) { if (presets.has(src.id)) { presets.delete(src.id); toast('Removed from presets'); } else { presets.add(src.id); toast('Saved to presets'); } renderAll(); return; }
+  if (t.closest('[data-pp]')) { playing = !playing; renderPP(); return; }
+  const p = t.closest('[data-play]'); if (p) { play(p.dataset.play); return; }
+});
+const qi = document.getElementById('q');
+qi.addEventListener('input', renderSearch);
+qi.addEventListener('keydown', e => { if (e.key === 'Enter') qi.blur(); });
+document.getElementById('qClear').addEventListener('click', e => { e.preventDefault(); qi.value = ''; renderSearch(); qi.focus(); });
+
+renderAll();
+setInterval(() => { if (playing) { pos = pos >= dur ? 0 : pos + 1; if (pos === 0 && !src.live && !isPod()) { songIdx++; thumbs = 0; renderAll(); } else renderPos(); } }, 1000);
+
+/* Screenshot modes used to make the study images */
+if (SHOT) {
+  document.body.classList.add('shot');
+  playing = false; renderPP();
+  if (SHOT === 'lite') { DESIGN === 'b' ? go('lite') : openOverlay(liteSheet, true); }
+  if (SHOT === 'np') openOverlay(nowPlaying, true);
+}
+</script>
