@@ -370,6 +370,37 @@ img { display: block; max-width: 100%; }
 .nprow .pp .shuf { position: absolute; right: -3px; bottom: -3px; width: 17px; height: 17px; border-radius: 50%; background: var(--track); color: #0054b7; display: grid; place-items: center; }
 .nprow .pp .shuf svg { width: 11px; height: 11px; }
 #nowPlaying .obody { background: var(--page); }
+.nptabs { position: sticky; top: 0; z-index: 2; background: var(--page); }
+.nptabs span { cursor: pointer; }
+.nphead.compact #npRow, .nphead.compact #npHeadArt, .nphead.compact #npSub { display: none; }
+.nphead.compact .npbar .t b { font-size: 20px; }
+.st { padding: 4px 16px 24px; }
+.sth { font-size: 20px; font-weight: 600; margin: 18px 0 12px; color: var(--ink); }
+.strow { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px; }
+.stcard { flex: none; width: 260px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.stcard img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.stcard b { display: block; padding: 10px 12px 12px; font-size: 14.5px; font-weight: 500; line-height: 1.3; color: var(--ink); }
+.stad { display: block; margin: 14px auto 0; max-width: 100%; }
+.stlist { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.1); overflow: hidden; }
+.stli { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px 10px 10px; text-align: left; color: var(--ink); }
+.stli + .stli { border-top: 1px solid #e3e5e7; }
+.stli img { width: 56px; height: 56px; border-radius: 4px; object-fit: cover; }
+.stli span { flex: 1; min-width: 0; }
+.stli b { display: block; font-size: 15px; font-weight: 500; }
+.stli small { display: block; font-size: 13.5px; color: var(--ink); margin-top: 2px; }
+.stmore { display: block; width: 100%; height: 40px; margin-top: 10px; border-radius: 999px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.1); color: #0054b7; font-size: 15px; font-weight: 500; }
+.stsq { flex: none; width: 92px; text-align: center; color: var(--ink); }
+.stsq img { width: 92px; height: 92px; border-radius: 6px; object-fit: cover; display: block; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.stsq.round img { border-radius: 50%; }
+.stsq b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 500; margin-top: 8px; line-height: 1.25; }
+.stcontest { display: block; width: 100%; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.1); color: var(--ink); }
+.stcontest .ctimg { display: block; aspect-ratio: 16 / 9; overflow: hidden; }
+.ctart { display: grid !important; place-content: center; text-align: center; color: #fff; background: radial-gradient(circle at 30% 20%, #ff4fa3, transparent 55%), linear-gradient(135deg, #5b1fd6, #c6002b); }
+.ctart span { font-size: 18px; font-weight: 600; letter-spacing: .04em; }
+.ctart strong { font-size: 34px; font-weight: 800; line-height: 1.05; }
+.stcontest img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stcontest b { display: block; padding: 14px 12px 16px; font-size: 15px; font-weight: 500; text-align: center; }
+.mini.overnp { position: relative; z-index: 11; }
 .np { display: flex; flex-direction: column; padding: 12px 16px 16px; }
 .np .art { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
 .np .meta { margin-top: 16px; }
@@ -687,7 +718,38 @@ const npRowHTML = () => {
   const mic = src.live ? `<button class="mic" data-mic aria-label="Send message to ${src.name}">${MIC}</button>` : '';
   return `<span class="pills">${lib}${pre}</span><span class="pills">${mic}<button class="pp" data-pp aria-label="Pause"></button></span>`;
 };
-const npTabsHTML = () => ['Now Playing'].concat(src.live ? ['Station', 'Contests'] : src.type === 'Artist Radio' ? ['Artist'] : src.type === 'Playlist' ? ['Tracklist'] : []).map((t, i) => `<span${i ? '' : ' class="on"'}>${t}</span>`).join('');
+/* Station and Contests tabs, laid out like the iOS app (11.0.0). Content is the prototype's own art, no real sponsors */
+let npTab = 0;
+const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
+const stH = t => `<h3 class="sth">${t}</h3>`;
+const stationHTML = () => {
+  const recent = [1, 5, 4].map(i => SONGS[i]);
+  return `<div class="st">
+    ${stH('Trending')}
+    <div class="strow"><div class="stcard"><img src="img/banner.png?v=2" alt=""><b>Your iHeartRewind 2026, your year in review, is almost here</b></div><div class="stcard"><img src="img/pl1.jpg" alt="" style="object-fit:cover;object-position:center 30%"><b>New music every Friday on the Newly Released playlist</b></div></div>
+    <img class="ad stad" src="img/study/ad_placeholder.png" alt="Advertisement">
+    ${stH('Recently Played')}
+    <div class="stlist">${recent.map(([t, a, art]) => `<button class="stli" data-mic><img src="${art}" alt=""><span><b>${t}</b><small>${a}</small></span>${CHEV}</button>`).join('')}</div>
+    <button class="stmore" data-mic>View More Recently Played</button>
+    ${stH('Playlists From ' + src.name)}
+    <div class="strow">${['jingle', 'hitsnow', 'newrel', 'toppop', 'freshpicks'].map(id => { const c = byId(id); return `<button class="stsq" data-play="${id}"><img src="${c.art}" alt=""><b>${c.name}</b></button>`; }).join('')}</div>
+    ${stH('Most Played')}
+    <div class="strow">${['ariana', 'bruno', 'taylor', 'sabrina', 'sza'].map(id => { const c = byId(id); return `<button class="stsq round" data-play="${id}"><img src="${c.art}" alt=""><b>${c.name.replace(/ Radio$/, '')}</b></button>`; }).join('')}</div>
+  </div>`;
+};
+const contestsHTML = () => `<div class="st">
+    ${stH('Contests')}
+    <button class="stcontest" data-mic><span class="ctimg ctart"><span>${src.name}</span><strong>Jingle Ball 2026</strong></span><b>Win Tickets To ${src.name}'s Jingle Ball 2026!</b></button>
+    <img class="ad stad" src="img/study/ad_placeholder.png" alt="Advertisement">
+  </div>`;
+function setNpTab(i) {
+  npTab = i; const head = document.querySelector('#nowPlaying .nphead'); head.classList.remove('compact');
+  document.querySelector('#nowPlaying .obody').scrollTop = 0; renderAll();
+  nowPlaying.style.bottom = ''; mini.classList.toggle('overnp', i !== 0 && nowPlaying.classList.contains('open'));
+  if (i !== 0) nowPlaying.style.bottom = (parseFloat(getComputedStyle(nowPlaying).bottom) + mini.offsetHeight) + 'px';
+}
+document.querySelector('#nowPlaying .obody').addEventListener('scroll', e => { if (npTab !== 0) document.querySelector('#nowPlaying .nphead').classList.toggle('compact', e.target.scrollTop > 40); });
+const npTabsHTML = () => ['Now Playing'].concat(src.live ? ['Station', 'Contests'] : src.type === 'Artist Radio' ? ['Artist'] : src.type === 'Playlist' ? ['Tracklist'] : []).map((t, i) => `<span role="tab" data-nptab="${i}" aria-selected="${i === npTab}"${i === npTab ? ' class="on"' : ''}>${t}</span>`).join('');
 let skipsLeft = 6;
 const THUMB_ON = { up: '<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor"><path d="m16.33 9.9 1.08-5.21c.11-.57-.06-1.15-.47-1.56a1.7 1.7 0 0 0-2.4.01L8.25 9.44c-.42.42-.66 1-.66 1.6v11.37c0 1.25 1.02 2.27 2.28 2.27h10.22c.91 0 1.73-.55 2.08-1.38l3.71-8.65c.97-2.26-.68-4.76-3.13-4.76h-6.42Z"/><path d="M3.41 24.69c1.26 0 2.28-1.02 2.28-2.28v-9.1a2.28 2.28 0 0 0-4.55 0v9.1c0 1.26 1.02 2.28 2.27 2.28Z"/></svg>', down: '<svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor"><path d="m10.97 17.43-1.08 5.21c-.11.57.06 1.15.47 1.56.67.66 1.74.66 2.4-.01l6.29-6.3c.42-.42.66-1 .66-1.6V4.91c0-1.25-1.02-2.27-2.27-2.27H7.21c-.91 0-1.73.55-2.08 1.38L1.42 12.67c-.97 2.26.68 4.76 3.13 4.76h6.42Z"/><path d="M23.89 2.64c-1.26 0-2.28 1.02-2.28 2.27v9.1a2.28 2.28 0 0 0 4.55 0v-9.1c0-1.25-1.02-2.27-2.27-2.27Z"/></svg>' };
 const STOP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6.6" y="6.6" width="10.8" height="10.8" rx="2.1"/></svg>';
@@ -722,7 +784,7 @@ function renderAll() {
   l1.textContent = src.name; l2.textContent = t; l3.textContent = isPod() ? src.type : a;
   document.getElementById('liteCol').innerHTML = liteHTML(true);
   document.getElementById('liteSheetBody').innerHTML = liteHTML(false);
-  document.getElementById('npBody').innerHTML = npHTML();
+  document.getElementById('npBody').innerHTML = npTab === 0 || !src.live ? npHTML() : npTab === 1 ? stationHTML() : contestsHTML();
   document.getElementById('npStation').textContent = src.type === 'Artist Radio' ? src.name.replace(/ Radio$/, '') : src.name;
   document.getElementById('npSub').textContent = src.live ? src.sub : src.type === 'Playlist' ? 'Playlist by iHeartRadio' : src.type;
   document.getElementById('npHeadArt').src = src.art; document.getElementById('npHeadArt').style.borderRadius = src.round ? '50%' : '6px';
@@ -772,16 +834,19 @@ function openOverlay(el, instant) { if (instant) el.classList.add('instant'); el
 function closeOverlays() { [liteSheet, nowPlaying].forEach(el => { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }); }
 function play(id) {
   const c = byId(id); if (!c) return;
+  if (npTab !== 0) { npTab = 0; document.querySelector('#nowPlaying .nphead').classList.remove('compact'); nowPlaying.style.bottom = ''; mini.classList.remove('overnp'); }
   if (c.id !== src.id) { src = c; songIdx = c.first != null ? c.first : 0; pos = 0; dur = isPod() ? 3120 : 197; thumbs = 0; }
   playing = true; renderAll();
 }
 
 document.getElementById('mini').addEventListener('click', e => {
-  if (e.target.closest('[data-pp], [data-preset], [data-addpl]')) return;
+  if (e.target.closest('[data-pp], [data-preset], [data-addpl], [data-np-presets]')) return;
+  if (nowPlaying.classList.contains('open') && npTab !== 0) { setNpTab(0); return; }
   openOverlay(DESIGN === 'a' ? liteSheet : nowPlaying);
 });
 document.addEventListener('click', e => {
   const t = e.target;
+  const nt = t.closest('[data-nptab]'); if (nt) { setNpTab(+nt.dataset.nptab); return; }
   const g = t.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
   const nav = t.closest('[data-nav]'); if (nav) { closeOverlays(); setTab(nav.dataset.nav); return; }
   if (t.closest('[data-close]')) { closeOverlays(); return; }
