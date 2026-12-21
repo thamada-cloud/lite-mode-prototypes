@@ -44,27 +44,50 @@
 .obody::-webkit-scrollbar { display: none; }
 #liteSheet .obody { background: var(--page); }
 #liteSheet .sheet { padding-top: 4px; }
-.nptabs { display: flex; justify-content: center; gap: 24px; padding: 4px 16px 0; }
-.nptabs span { font-size: 15px; font-weight: 600; padding: 8px 2px 10px; color: var(--ink-2); position: relative; }
-.nptabs span.on { color: var(--ink); }
-.nptabs span.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: var(--accent); border-radius: 2px; }
-.np { display: flex; flex-direction: column; gap: 18px; padding: 12px 24px 24px; }
-.np .art { width: 100%; max-width: 360px; }
-.np .meta h3 { font-size: 22px; }
-.np .ctrls { gap: 36px; }
-.np .extras { display: flex; justify-content: center; gap: 12px; }
-.np .extras span { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--edge-40); display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+/* Now Playing (Design B), matched to iHeartRadio 10.68.0 on Android, Dec 7 2026 */
+#nowPlaying { bottom: 77px; background: #f6f8f9; box-shadow: none; }
+#nowPlaying .nphead { flex: none; background: linear-gradient(#eeefef, #fbfbfb); box-shadow: 0 1px 0 #e3e5e7, 0 2px 4px rgba(0,0,0,.04); }
+.npbar { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 4px; }
+.npbar button { width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink); flex: none; }
+.npbar img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex: none; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.npbar .t { flex: 1; min-width: 0; line-height: 1.2; }
+.npbar .t b { display: block; font-size: 17px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.npbar .t span { display: block; font-size: 15px; color: #5f6368; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nprow { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px 10px; }
+.prepill { height: 34px; padding: 0 14px 0 12px; border: 1.5px solid #27292d; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--ink); }
+.prepill svg { width: 16px; height: 16px; }
+.nprow .pp { width: 44px; height: 44px; border-radius: 50%; background: #27292d; color: #fff; display: grid; place-items: center; position: relative; }
+.nprow .pp svg { width: 30px; height: 30px; }
+.nprow .pp .shuf { position: absolute; right: -3px; bottom: -3px; width: 17px; height: 17px; border-radius: 50%; background: #eef0f2; color: #0054b7; display: grid; place-items: center; }
+.nprow .pp .shuf svg { width: 11px; height: 11px; }
+.nptabs { display: flex; gap: 30px; padding: 6px 16px 0; }
+.nptabs span { font-size: 15px; font-weight: 500; padding: 8px 0 9px; color: var(--ink); position: relative; }
+.nptabs span.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; background: var(--accent); border-radius: 2px; }
+#nowPlaying .obody { background: #f6f8f9; }
+.np { display: flex; flex-direction: column; padding: 12px 16px 16px; }
+.np .art { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.np .meta { margin-top: 16px; }
+.np .meta h3 { font-size: 20px; font-weight: 600; }
+.np .meta p { font-size: 16px; }
+.np .scrub { margin-top: 12px; }
+.np .ctrls { margin-top: 14px; gap: 40px; }
+.skipwrap { position: relative; display: inline-grid; }
+.skipwrap sup { position: absolute; right: -4px; top: -4px; font-size: 11px; color: var(--ink-2); }
+.npfoot { position: relative; display: flex; justify-content: center; align-items: center; margin-top: 8px; height: 36px; }
+.npfoot .lyr { height: 30px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #27292d; display: inline-flex; align-items: center; font-size: 15px; font-weight: 500; }
+.npfoot .grid { position: absolute; right: -4px; width: 34px; height: 34px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--ink); }
+.npfoot .grid svg { width: 28px; height: 28px; }
 .ctrls button:disabled { opacity: .3; cursor: default; }
-.livepill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
-.livepill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
 /* Toast */
 .toast { position: absolute; left: 50%; bottom: 150px; transform: translate(-50%, 12px); opacity: 0; z-index: 30; background: var(--ink); color: var(--page); font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 999px; white-space: nowrap; transition: opacity .2s, transform .2s; pointer-events: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-@media (max-width: 480px) { .overlay { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 480px) { #nowPlaying { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); padding-bottom: 0 !important; } .overlay { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } }
 /* Screenshot modes for the study images (?shot=...) */
 .shot .label { display: none; }
+.shot #nowPlaying .nptabs { display: none; }
+.np .scrub .bar i { background: var(--accent); }
 </style>
 
 <div class="stage">
@@ -120,10 +143,12 @@
 
     <!-- Design B: the mini player opens today's Now Playing screen -->
     <div class="overlay" id="nowPlaying" aria-hidden="true">
-      <div class="status"><span>9:41</span><span></span></div>
-      <div class="ohead"><button data-close aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="t"><b id="npStation"></b><span id="npSub"></span></span><button aria-label="Share"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
-      <div class="nptabs" id="npTabs"><span class="on">Now Playing</span><span>Station</span><span>Lyrics</span></div>
-      <div class="obody"><div class="np" id="npBody"></div></div>
+      <div class="nphead">
+        <div class="status"><span>9:41</span><span></span></div>
+        <div class="npbar"><button data-close aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><img id="npHeadArt" alt=""><span class="t"><b id="npStation"></b><span id="npSub"></span></span><button aria-label="Share"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2"/></svg></button><button aria-label="More options"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+        <div class="nprow" id="npRow"></div>
+      </div>
+      <div class="obody"><div class="nptabs" id="npTabs"></div><div class="np" id="npBody"></div></div>
     </div>
 
     <div class="toast" id="toast"></div>
@@ -227,7 +252,7 @@ const playerCore = () => {
   return `<img class="art" data-art src="${art}" alt="">
     <div class="meta"><div><h3 data-title>${t}</h3><p data-artist>${a}</p></div>
       <button class="thumb${thumbs < 0 ? ' on' : ''}" data-thumb="-1" aria-label="Thumb down">${I.thumbDown}</button><button class="thumb${thumbs > 0 ? ' on' : ''}" data-thumb="1" aria-label="Thumb up">${I.thumbUp}</button></div>
-    <div class="scrub"><span data-tnow>00:49</span><span class="bar"><i data-bar></i></span><span data-tdur>${src.live ? '<span class="livepill">LIVE</span>' : fmt(dur)}</span></div>
+    <div class="scrub"><span data-tnow>0:49</span><span class="bar"><i data-bar></i></span><span data-tdur>${src.live ? '' : fmt(dur)}</span></div>
     <div class="ctrls"><button aria-label="Save" data-preset>${I.savePlaylist}</button><button class="big" data-pp aria-label="Pause"></button><button aria-label="Skip" data-skip ${src.live ? 'disabled' : ''}>${I.skip}</button></div>`;
 };
 const liteHTML = withCtrl => `
@@ -240,7 +265,10 @@ const liteHTML = withCtrl => `
   <div class="row" data-tiles style="margin:8px 0 24px;padding:4px 16px 8px">${tiles(liteTab)}</div>`;
 
 /* ---------- Now Playing (Design B, today's full player) ---------- */
-const npHTML = () => `${playerCore()}<div class="extras"><span>Lyrics</span><span>Sleep timer</span></div>`;
+const npHTML = () => playerCore().replace(/<button aria-label="Skip" data-skip([^>]*)>([\s\S]*?)<\/button>/, (m, at, ic) => `<button aria-label="Skip" data-skip${at}><span class="skipwrap">${ic}${src.live ? '' : `<sup>${skipsLeft}</sup>`}</span></button>`) + `<div class="npfoot"><span class="lyr">Lyrics</span><button class="grid" data-np-presets aria-label="Open Presets">${I.grid}</button></div>`;
+const npRowHTML = () => `<button class="prepill" data-preset>${presets.has(src.id) ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'}Preset</button><button class="pp" data-pp aria-label="Pause"></button>`;
+const npTabsHTML = () => `<span class="on">Now Playing</span>${src.type === 'Playlist' ? '<span>Tracklist</span>' : ''}`;
+let skipsLeft = 6;
 
 /* ---------- Search ---------- */
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -274,12 +302,14 @@ function renderAll() {
   document.getElementById('liteSheetBody').innerHTML = liteHTML(false);
   document.getElementById('npBody').innerHTML = npHTML();
   document.getElementById('npStation').textContent = src.name;
-  document.getElementById('npSub').textContent = src.live ? src.sub : src.type;
+  document.getElementById('npSub').textContent = src.live ? src.sub : src.type === 'Playlist' ? 'Playlist by iHeartRadio' : src.type;
+  document.getElementById('npHeadArt').src = src.art; document.getElementById('npHeadArt').className = src.round ? 'round' : '';
+  document.getElementById('npRow').innerHTML = npRowHTML(); document.getElementById('npTabs').innerHTML = npTabsHTML();
   if (!document.getElementById('searchView').hidden) renderSearch();
   renderPP(); renderPos();
 }
-const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-function renderPP() { document.querySelectorAll('[data-pp]').forEach(b => { b.innerHTML = playing ? I.pause : I.playArrow; b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }); }
+const fmt = s => String(Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0');
+function renderPP() { document.querySelectorAll('[data-pp]').forEach(b => { b.innerHTML = playing ? I.pause : I.playArrow; b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }); const np = document.querySelector('#npRow .pp'); if (np && src.type === 'Playlist') np.insertAdjacentHTML('beforeend', '<span class="shuf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span>'); }
 function renderPos() {
   const pct = (pos / dur * 100).toFixed(2) + '%';
   document.querySelectorAll('[data-tnow]').forEach(e => e.textContent = fmt(pos));
@@ -330,7 +360,8 @@ document.addEventListener('click', e => {
   const tb = t.closest('[data-tab]'); if (tb) { liteTab = tb.dataset.tab; renderAll(); return; }
   const th = t.closest('[data-thumb]');
   if (th) { const v = +th.dataset.thumb; thumbs = thumbs === v ? 0 : v; renderAll(); if (thumbs > 0) toast('Thanks! We\'ll play more like this'); else if (thumbs < 0) toast('Got it. We won\'t play this again'); return; }
-  if (t.closest('[data-skip]')) { if (src.live) return; songIdx++; pos = 0; thumbs = 0; renderAll(); return; }
+  if (t.closest('[data-np-presets]')) { toast('Not available in this prototype'); return; }
+  if (t.closest('[data-skip]')) { if (src.live) return; if (skipsLeft > 0) skipsLeft--; songIdx++; pos = 0; thumbs = 0; renderAll(); return; }
   const pr = t.closest('[data-preset]'); if (pr) { if (presets.has(src.id)) { presets.delete(src.id); toast('Removed from presets'); } else { presets.add(src.id); toast('Saved to presets'); } renderAll(); return; }
   if (t.closest('[data-pp]')) { playing = !playing; renderPP(); return; }
   const p = t.closest('[data-play]'); if (p) { play(p.dataset.play); return; }

@@ -23,12 +23,8 @@ BASE = 'https://thamada-cloud.github.io/lite-mode-prototypes/'
 links = [
  ('Part 1 image', 'Lite screen, no label', 'img/study/lite_screen.png'),
  ('Part 1 image', 'Lite screen and Now Playing side by side, no labels', 'img/study/lite_and_nowplaying.png'),
- ('Part 2 prototype', 'Design A, station playing (Thumbs up task)', 'study-a/?play=station'),
- ('Part 2 prototype', 'Design A, artist radio playing (Skip Song task)', 'study-a/?play=artist'),
- ('Part 2 prototype', 'Design A, playlist playing (Skip Song task)', 'study-a/?play=playlist'),
- ('Part 2 prototype', 'Design B, station playing (Thumbs up task)', 'study-b/?play=station'),
- ('Part 2 prototype', 'Design B, artist radio playing (Skip Song task)', 'study-b/?play=artist'),
- ('Part 2 prototype', 'Design B, playlist playing (Skip Song task)', 'study-b/?play=playlist'),
+ ('Part 2 prototype', 'Design A, mini player opens Lite. Opens with Z100 playing. Every task runs in this one link', 'study-a/'),
+ ('Part 2 prototype', 'Design B, Discover | Lite toggle on Home. Opens with Z100 playing. Every task runs in this one link', 'study-b/'),
  ('Part 3 image', 'Design A and Design B entry points side by side', 'img/study/entry_a_vs_b.png'),
  ('Part 3 image', 'Discover | Lite toggle close up', 'img/study/lite_toggle_closeup.png'),
 ]
