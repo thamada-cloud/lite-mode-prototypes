@@ -389,6 +389,16 @@ img { display: block; max-width: 100%; }
 @media (max-width: 480px) { #nowPlaying { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); padding-bottom: 0 !important; } .overlay { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } }
 /* Screenshot modes for the study images (?shot=...) */
 .shot .label { display: none; }
+/* Lite, matched to iHeartRadio 10.68.0 on Android, Dec 21 2026 */
+.tabs { justify-content: flex-start; gap: 34px; padding: 14px 16px 0; }
+.tabs button, .tabs button[aria-selected="false"], .tabs button[aria-selected="true"] { font-size: 15px; font-weight: 400; padding: 10px 0 10px; color: var(--ink); }
+.tabs button[aria-selected="true"]::after { left: 0; right: 0; bottom: 2px; }
+.tile108 b { font-size: 15px; font-weight: 400; }
+.tile108.now b { font-weight: 500; }
+.scrub .bar i { background: var(--accent); }
+.skipslot { width: 36px; height: 36px; }
+.sheet .art { width: min(316px, 100%); }
+.sheet.live .art { width: min(344px, 100%); }
 .shot #nowPlaying .nptabs { display: none; }
 .np .scrub .bar i { background: var(--accent); }
 </style>
@@ -603,21 +613,20 @@ const tileSets = {
   local: () => ['litefm', 'z100', 'ktu', 'power', 'wbls']
 };
 let liteTab = 'presets';
-const tiles = key => tileSets[key]().map(id => { const c = byId(id); return `<button class="tile108${c.id === src.id ? ' now' : ''}" data-play="${id}"><img class="${c.round ? 'round' : ''}" src="${c.art}" alt=""><b>${c.name}</b></button>`; }).join('') + (key === 'presets' ? emptyPresets(Math.max(0, 9 - presets.size), 108) : '');
+const tiles = key => tileSets[key]().map(id => { const c = byId(id); return `<button class="tile108${c.id === src.id ? ' now' : ''}" data-play="${id}"><img class="${c.round ? 'round' : ''}" src="${c.art}" alt=""><b>${c.type === 'Artist Radio' ? c.name.replace(/ Radio$/, '') : c.name}</b></button>`; }).join('') + (key === 'presets' ? emptyPresets(Math.max(0, 9 - presets.size), 108) : '');
 const playerCore = () => {
   const [t, a, art] = track();
   return `<img class="art" data-art src="${art}" alt="">
     <div class="meta"><div><h3 data-title>${t}</h3><p data-artist>${a}</p></div>
       <button class="thumb${thumbs < 0 ? ' on' : ''}" data-thumb="-1" aria-label="Thumb down">${I.thumbDown}</button><button class="thumb${thumbs > 0 ? ' on' : ''}" data-thumb="1" aria-label="Thumb up">${I.thumbUp}</button></div>
     ${src.live ? '' : `<div class="scrub"><span data-tnow>0:49</span><span class="bar"><i data-bar></i></span><span data-tdur>${fmt(dur)}</span></div>`}
-    <div class="ctrls"><button aria-label="Save" data-preset>${I.savePlaylist}</button><button class="big" data-pp aria-label="Pause"></button>${src.live ? '' : `<button aria-label="Skip" data-skip>${I.skip}</button>`}</div>`;
+    <div class="ctrls"><button aria-label="Save" data-preset>${I.savePlaylist}</button><button class="big" data-pp aria-label="Pause"></button>${src.live ? '<span class="skipslot"></span>' : `<button aria-label="Skip" data-skip>${I.skip}</button>`}</div>`;
 };
 const liteHTML = withCtrl => `
-  <div class="sheet">${withCtrl ? controlHTML('lite') : ''}${playerCore()}</div>
+  <div class="sheet${src.live ? ' live' : ''}">${withCtrl ? controlHTML('lite') : ''}${playerCore()}</div>
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="${liteTab === 'presets'}" data-tab="presets">Presets</button>
     <button role="tab" aria-selected="${liteTab === 'recent'}" data-tab="recent">Recently Played</button>
-    <button role="tab" aria-selected="${liteTab === 'local'}" data-tab="local">Local Radio</button>
   </div>
   <div class="row" data-tiles style="margin:8px 0 24px;padding:4px 16px 8px">${tiles(liteTab)}</div>`;
 
