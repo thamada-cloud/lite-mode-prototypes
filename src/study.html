@@ -273,6 +273,7 @@ const liteHTML = withCtrl => `
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="${liteTab === 'presets'}" data-tab="presets">Presets</button>
     <button role="tab" aria-selected="${liteTab === 'recent'}" data-tab="recent">Recently Played</button>
+    <button role="tab" aria-selected="${liteTab === 'local'}" data-tab="local">Local Radio</button>
   </div>
   <div class="row" data-tiles style="margin:8px 0 24px;padding:4px 16px 8px">${tiles(liteTab)}</div>`;
 
